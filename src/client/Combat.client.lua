@@ -280,16 +280,16 @@ local function attackAction(
         end
 
         -- Register combo intent before the hit marker resolves contact.
-        CombatRequest:FireServer(mode, requestId)
+        CombatRequest:FireServer(mode, requestId, characterAtInput)
 
         local animationStarted = AnimationController.PlayAttack(requestedCombo, mode, function()
-            CombatHitRequest:FireServer(requestId)
+            CombatHitRequest:FireServer(requestId, characterAtInput)
         end)
 
         if not animationStarted then
             task.delay(Config.Combat.FallbackHitDelay, function()
                 if player.Character == characterAtInput then
-                    CombatHitRequest:FireServer(requestId)
+                    CombatHitRequest:FireServer(requestId, characterAtInput)
                 end
             end)
         end
