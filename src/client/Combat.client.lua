@@ -267,18 +267,38 @@ local function attackAction(
     lastLocalAttack = now
     rebuildPredictedCombo(now)
 
-    -- Register combo intent immediately so server order follows player input.
-    -- Actual contact is resolved by the separate hit request at the animation marker.
-    CombatRequest:FireServer(mode, requestId)
+    -- Uppercut follows a jump input in the same moment. Give the server a tiny
+    -- observation window to register the Humanoid's Jumping state before validation.
+    -- Keep the request ID and local prediction tied to the original tap.
+    local characterAtInput = player.Character
 
-    local animationStarted = AnimationController.PlayAttack(requestedCombo, mode, function()
-        CombatHitRequest:FireServer(requestId)
-    end)
+    local function dispatchAttack()
+        if player.Character ~= characterAtInput then
+            pendingInputs[requestId] = nil
+            rebuildPredictedCombo(workspace:GetServerTimeNow())
+            return
+        end
 
-    if not animationStarted then
-        task.delay(Config.Combat.FallbackHitDelay, function()
+        -- Register combo intent before the hit marker resolves contact.
+        CombatRequest:FireServer(mode, requestId)
+
+        local animationStarted = AnimationController.PlayAttack(requestedCombo, mode, function()
             CombatHitRequest:FireServer(requestId)
         end)
+
+        if not animationStarted then
+            task.delay(Config.Combat.FallbackHitDelay, function()
+                if player.Character == characterAtInput then
+                    CombatHitRequest:FireServer(requestId)
+                end
+            end)
+        end
+    end
+
+    if mode == "Uppercut" then
+        task.delay(Config.Combat.UppercutIntentDelay, dispatchAttack)
+    else
+        dispatchAttack()
     end
 
     return Enum.ContextActionResult.Sink
