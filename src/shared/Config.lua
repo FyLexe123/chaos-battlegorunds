@@ -46,6 +46,9 @@ local Config = {
         UppercutInputWindow = 0.26,
         DownslamInputWindow = 0.95,
         InputTimingTolerance = 0.04,
+        HitRequestMinDelay = 0.02,
+        HitRequestMaxDelay = 1.0,
+        FallbackHitDelay = 0.08,
 
         EffectMaxDistance = 130,
         NormalCameraShake = 0.055,
