@@ -23,8 +23,6 @@ local lastJumpAt = -math.huge
 local localCombo = 0
 local lastComboAt = 0
 local LOCAL_COOLDOWN = Config.Combat.AttackCooldown
-local EFFECT_MAX_DISTANCE = 130
-
 local shakeStrength = 0
 local shakeUntil = 0
 
@@ -237,13 +235,17 @@ CombatFeedback.OnClientEvent:Connect(function(
         if not root or not root:IsA("BasePart") then return end
 
         local distance = (root.Position - position).Magnitude
-        if distance <= EFFECT_MAX_DISTANCE then
+        if distance <= Config.Combat.EffectMaxDistance then
             createImpactEffect(position, combo, mode or "Normal")
         end
 
         if player.UserId == attackerUserId or player.UserId == targetUserId then
-            local intensity = if mode == "Normal" then 0.055 else 0.11
-            local duration = if mode == "Normal" then 0.10 else 0.18
+            local intensity = if mode == "Normal"
+                then Config.Combat.NormalCameraShake
+                else Config.Combat.FinisherCameraShake
+            local duration = if mode == "Normal"
+                then Config.Combat.NormalShakeDuration
+                else Config.Combat.FinisherShakeDuration
             requestCameraShake(intensity, duration)
         end
     end
