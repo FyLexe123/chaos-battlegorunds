@@ -21,9 +21,9 @@ Three compact icon buttons in this order:
 2. Settings
 3. Emotes
 
-The Character panel is a real roster picker, not merely a last-used-character label. Every player independently selects their own playable character. The current selection is shown clearly; selecting another character applies through the character spawn / respawn flow. The launch roster starts with The Ordinary (free) and the second Early Access character. Server-side ownership checks govern locked characters.
+The Character panel is a real **moveset picker**, not an avatar / body selector. Every player keeps the Roblox avatar they created and equipped on their Roblox account. Choosing The Ordinary or the second Early Access option changes the player's ability kit and combat style only; it must never replace their avatar with a separate custom character model. Each player selects independently, and multiple players may use the same moveset. The launch options are The Ordinary (free) and the second Early Access moveset. Server-side ownership checks govern the locked moveset.
 
-They open lightweight panels without taking the player to a separate menu screen. The player's last selected character is restored on spawn. Each player has an independent selection; one player's choice never changes another player's avatar. Character selection is intended to apply on the next respawn.
+The panels open as lightweight overlays without taking the player to a separate menu screen. The last selected moveset is restored on spawn and applies at the next safe respawn. The player's Roblox avatar appearance remains their own, subject to R6 compatibility.
 
 ### Bottom-right combat controls
 
@@ -61,5 +61,5 @@ They open lightweight panels without taking the player to a separate menu screen
 - HUD layout and quick-panel open/close interactions are implemented in src/client/HUD.client.lua.
 - The Ultimate meter reads the player attribute UltimateCharge (0–100). The gameplay service still needs to publish/update this attribute.
 - Ability slots are visual placeholders until the ability service and cooldown data exist.
-- Character roster, settings values, and emote playback are not yet connected to their respective systems. The roster picker and server-validated R6 character spawn pipeline remain to be implemented.
+- Moveset selection, settings values, and emote playback are not yet connected to their respective systems. The moveset picker and server-validated moveset entitlement / selection pipeline remain to be implemented. The game must retain each player's Roblox avatar appearance while using R6.
 - Roblox Studio runtime and device testing have not yet been performed.
