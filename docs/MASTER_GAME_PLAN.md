@@ -1,4 +1,4 @@
-# CHAOS ARENA — Master Game Design & Technical Plan
+# SUPREME BATTLEGROUNDS — Master Game Design & Technical Plan
 
 Version: 0.1 planning baseline  
 Platform: Roblox  
@@ -7,7 +7,7 @@ Status: design and code audit; Studio playtest still pending
 
 ## 1. Product vision
 
-CHAOS ARENA is an original, high-energy third-person Roblox battlegrounds experience. The goal is not to copy another game's characters, assets, maps, sounds, or exact move presentation. We will use the genre's readable combat conventions while building our own visual identity, roster, effects, arena language, and progression.
+Supreme Battlegrounds is an original, high-energy third-person Roblox battlegrounds experience. The goal is not to copy another game's characters, assets, maps, sounds, or exact move presentation. We will use the genre's readable combat conventions while building our own visual identity, roster, effects, arena language, and progression.
 
 The game should feel:
 - Immediate: a new player can move, attack, and understand the first fight quickly.
@@ -24,7 +24,7 @@ The game should feel:
 3. Effects must communicate timing and direction, not merely fill the screen.
 4. Every feature must have an owner: client presentation, server gameplay authority, or shared configuration.
 5. Features are not marked complete until they have been tested in Roblox Studio with multiple clients and on a touch device.
-6. Reference images are used to understand visual direction. CHAOS ARENA will use original assets and presentation rather than copying another game's exact work.
+6. Reference images are used to understand visual direction. Supreme Battlegrounds will use original assets and presentation rather than copying another game's exact work.
 
 ## 3. Core match loop
 
@@ -469,7 +469,7 @@ The first playable milestone is not a public launch. It is a private test with o
 
 ## 20. Definition of done
 
-CHAOS ARENA is ready for a small public test only when:
+Supreme Battlegrounds is ready for a small public test only when:
 - The first character has a complete, cohesive moveset.
 - The combat loop is responsive and understandable on touch and keyboard.
 - The server validates all meaningful combat outcomes.
@@ -617,3 +617,101 @@ The repository now has a first end-to-end code path for:
 - Studio-only greybox and training dummy.
 
 This remains a prototype implementation. It is not a finished Battlegrounds game, and no Studio runtime validation has been completed. Final ability kits, character designs, animations, sounds, production arena, progression, persistent data, match modes, and public release readiness remain open work.
+
+
+## 30. Current product and UI decisions — 2026-12-14
+
+These decisions supersede older generic recommendations in this document where they conflict:
+
+- Product name: **Supreme Battlegrounds**. The repository slug remains unchanged.
+- Platform goal: deliver a high-quality experience on both PC and mobile. Neither platform is a secondary afterthought; controls and layout should adapt to the device while preserving the same combat rules.
+- No main menu at launch. Players enter the arena directly and spawn as their last-used character.
+- Keep Roblox's default health UI. Do not add a duplicate custom health bar.
+- Do not show persistent combo popups, KO notifications, large stat cards, or a large logo panel.
+- Upper-right controls, in order: Character, Settings, Emote wheel.
+- Four ability buttons sit in one horizontal row at the lower-right. The Ultimate meter sits immediately above them.
+- Keep the centre of the screen clear and make mobile touch targets large enough without obscuring combat.
+- Character quick panel, settings panel, and emote wheel are planned; their functional integrations are not complete.
+- Normal M1 and regular abilities retain the normal third-person camera. No cinematic camera cuts for ordinary attacks.
+- Cinematic camera framing is reserved for selected Ultimate-mode ability sequences / finishers, and must return control promptly.
+
+## 31. The Ordinary — character and Ultimate design decisions
+
+### Character identity and normal mode
+
+- The Ordinary is the first free character and uses the carefree / absurd-power archetype.
+- In normal mode the character looks ordinary and unremarkable: no persistent aura and no constant energy effects.
+- The normal M1 chain deals standard damage. The character's exaggerated power is expressed through signature abilities, not inflated basic combo damage.
+- Character name is still provisional; do not treat "The Ordinary" as the final in-game name.
+
+### Ultimate activation versus Ultimate abilities
+
+These are two separate animation systems and must not be conflated:
+
+**Ultimate activation animation**
+- This is only the short transition into Ultimate mode.
+- It is a simple character animation (for example, a small gesture or head movement).
+- It is not an attack and deals no damage.
+- No cinematic camera sequence is used for activation.
+- No aura is added as a persistent visual effect.
+
+**Ultimate-mode abilities**
+- After activation, show four selectable Ultimate ability choices.
+- The player may use only one of the four. Once that ability is used, Ultimate ends and the character returns to normal mode; the other three choices become unavailable.
+- Each ability must have its own distinct way to confirm / catch a target. They must not be four cosmetic variations of the same click-to-hit attack.
+- A successful Ultimate ability uses its own attack animation and may use cinematic camera framing. The cinematic belongs to the ability / finisher, not to the activation animation.
+- Use restrained environmental presentation such as dust, debris, ground response, and impact effects rather than giving The Ordinary a constant aura.
+- Preserve clear gameplay feedback and counterplay. Do not trap every nearby player in a long, unskippable cinematic.
+
+### Distinct hit-confirm concepts
+
+The following three gameplay concepts are explicitly established:
+
+1. **Chase and catch:** the player commits to a forward run / leap and must physically reach or catch the opponent. Movement, steering, spacing, and target evasion determine success.
+2. **Aim and hit:** the player aims a shot and must align it with the opponent. A miss must remain a miss; aiming should provide readable feedback and a fair opportunity to evade.
+3. **Counter timing:** the player enters a brief counter-ready state. The opponent must attack during the valid window for the counter to catch and trigger its unique finisher. If the opponent does not attack in time, the opportunity expires.
+
+A fourth Ultimate ability slot is required by the four-choice interface, but its actual hit-confirm mechanic and move concept are **not yet approved**. Do not silently lock the earlier area-attack suggestion as final.
+
+### Ultimate hit and area-effect rules
+
+- A successful Ultimate catch / hit is intended to be a decisive one-hit knockout against its valid primary target, as previously specified.
+- Whether a missed, blocked, interrupted, or countered Ultimate consumes the entire Ultimate state still needs a deliberate design decision.
+- Area effects must be authored per move. An explosion, ground shockwave, or physical launch can affect nearby players even when another player was the primary target.
+- Direct single-target contact attacks should not automatically become area attacks.
+- For area moves, distinguish the primary target from nearby splash targets. Define the shape and radius / range, target cap, damage and knockback falloff, obstruction rules, and block interaction per move.
+- A player must not receive repeated damage from the same attack instance unless the move explicitly defines multiple hits.
+- The server must validate target selection, hit geometry, timing, and per-target hit-once rules. Client visuals and camera effects never decide damage.
+
+## 32. Current roadmap position and next work
+
+### Verified foundation
+
+- Project mapping and Luau syntax checks are automated in GitHub Actions.
+- Rojo successfully builds and uploads a Roblox place artifact.
+- The repository contains prototype movement, M1 / aerial-finisher input, block, dash, sprint, session stats, HUD shell, and a Studio-only greybox / training dummy.
+- This is a successful source/build pipeline milestone, **not** proof of a working in-Studio multiplayer game. Studio runtime and mobile tests remain pending.
+
+### Current phase
+
+The project is between **combat-foundation prototype** and **first-character production**. The next work should be design-led and then implemented in small, testable slices:
+
+1. Reconcile the HUD prototype with the accepted minimal HUD decisions in Section 30.
+2. Complete The Ordinary's character sheet and normal-mode moveset.
+3. Design all four normal signature abilities, including distinct purpose, hit-confirm, counterplay, animation, VFX, SFX, cooldown, and server validation.
+4. Fully design the four Ultimate ability concepts. Three hit-confirm concepts are established in Section 31; the fourth remains open.
+5. Specify Ultimate activation separately from the four Ultimate attack / finisher animations.
+6. Implement and test the first complete character, including server-authoritative direct-hit and per-move area-hit handling.
+7. Build and art-direct the production arena, then perform multi-client Studio and touch-device tests.
+8. Only after the first character is cohesive and stable, complete the second character and its Early Access Gamepass integration.
+
+### Explicitly not complete
+
+- Final character models, rigs, and published animation assets.
+- Final normal and Ultimate ability kits.
+- The fourth Ultimate hit-confirm mechanic.
+- Production VFX and SFX.
+- Fully integrated final HUD and functional panels.
+- Production arena and full multiplayer / mobile playtests.
+- Roblox Studio runtime acceptance testing.
+
