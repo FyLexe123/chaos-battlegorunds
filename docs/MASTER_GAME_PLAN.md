@@ -478,3 +478,28 @@ CHAOS ARENA is ready for a small public test only when:
 - Respawn, score, and character selection work consistently.
 - There are no known critical remote-validation or data-loss issues.
 - A multi-client Studio test has passed.
+
+
+## 21. Combat Core 0.2 implementation update — 2026-12-14
+
+The following code changes have been committed to the repository:
+
+- Client combo input is reconciled against server acknowledgements instead of independently deciding the authoritative combo count.
+- The server tracks the time it observes the Humanoid enter the Jumping state.
+- Uppercut and Downslam require three preceding M1 inputs and a new jump that occurred after the third M1 input.
+- Uppercut and Downslam are validated against server-observed airborne state and configured timing windows.
+- The client and server use workspace:GetServerTimeNow() for finisher timing comparisons.
+- Combat remotes have a per-player request throttle, including malformed payloads.
+- Target selection checks maximum range, forward-facing alignment, and line of sight; equal-score candidates receive a stable tie-break.
+
+### Still not verified
+
+- No Roblox Studio runtime test has been performed in this environment.
+- Animation tracks, hit markers, attack startup/active/recovery windows, and final hit VFX/SFX remain unimplemented.
+- The client still uses a simple placeholder impact orb.
+- Target selection, floor-material timing, and impulse tuning must be checked with two or more Studio clients.
+- The current sprint remote is a prototype and still needs state validation and mobile playtesting.
+
+### Next acceptance gate
+
+Follow docs/STUDIO_TEST_CHECKLIST.md. The combat core is not considered stable until the normal chain, aerial finishers, invalid-input rejection, line-of-sight checks, two-client replication, and touch controls pass in Studio.
