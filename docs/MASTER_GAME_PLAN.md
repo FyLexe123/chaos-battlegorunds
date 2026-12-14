@@ -850,3 +850,28 @@ The first character design pass was followed by a source-level debugging round. 
 ### Verification boundary
 
 The latest automated workflow run (49393654895) passed Luau compilation, project JSON validation, client/server RemoteEvent checks, Rojo place build, and artifact upload. This does not replace Roblox Studio runtime, multi-client, or touch-device testing.
+
+
+## 38. Critical design correction — player-selected roster and R6 — 2026-12-14
+
+The Ordinary is **not** a universal default avatar. It is one character in the roster. Every player chooses and spawns their own character independently. Preserve the two-character launch plan: The Ordinary is free, and the second character is Early Access.
+
+**R6 is now a hard project-wide requirement.** All playable models, NPCs, animation assets, locomotion, M1s, abilities, Ultimates, reactions, and emotes must use the standard six-part R6 rig. No R15-only animation assets or R15 body-joint assumptions are allowed.
+
+### Counter readability correction
+
+Not Now must visibly announce its counter state to opponents. It now requires:
+- A clear R6-compatible ready pose: feet planted, centre lowered, shoulders turned toward the opponent, one forearm across the torso and the other hand open and visible.
+- A restrained but unmistakable active-window cue on the guarding forearm / hand, visible to nearby opponents as well as the user (for example, a brief cool-white edge pulse / glint).
+- A distinct pre-window tell and active-window state, with server-timed start / end markers. The visual cue must match the actual server counter window and must not be a client-only illusion.
+- A baitable window and punishable miss recovery remain essential counterplay.
+
+### Required plan changes
+1. Establish R6 as the Studio experience avatar setting and verify it on spawned players. Runtime code must not assume it can safely convert an existing R15 rig into R6.
+2. Define the roster data contract and selected-character persistence / server validation before implementing character-specific ability state.
+3. Implement selected-character spawn and respawn with two test clients choosing different characters.
+4. Audit the current prototype for R15-specific part / joint / animation assumptions before animation production.
+5. Re-author animation guides and all future assets for R6 only.
+6. Update the test checklist: R6 spawn, two players with different selected characters, respawn persistence, counter tell visible from opponent client, and mobile readability.
+
+The current Rojo place build passing does **not** prove the experience is configured for R6 in Roblox Studio. The place's Avatar Type setting and actual spawned rig still require Studio verification.
