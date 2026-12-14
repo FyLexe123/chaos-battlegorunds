@@ -95,6 +95,7 @@ Use Studio's server-and-clients test mode with at least two clients.
 - [ ] The ATTACK touch button appears and can be tapped repeatedly.
 - [ ] Default jump input remains usable.
 - [ ] Jump + attack reliably selects Uppercut.
+- [ ] Uppercut still validates when the Jumping state replication arrives slightly after the mobile jump input.
 - [ ] Jump, brief airborne pause, then attack reliably selects Downslam.
 - [ ] Attack and jump buttons do not overlap important movement controls.
 - [ ] The interface remains usable in supported screen aspect ratios.
@@ -108,6 +109,7 @@ Use Studio's server-and-clients test mode with at least two clients.
 - [ ] An attack from behind is not reduced by frontal block.
 - [ ] Q / controller B / mobile DASH triggers a short directional burst.
 - [ ] DASH follows the movement direction, or character facing when stationary.
+- [ ] DASH trail is visible to nearby players and cleaned up quickly.
 - [ ] DASH cooldown is enforced by the server.
 - [ ] DASH cannot be started while blocking.
 - [ ] Respawn clears block state and dash cooldown state.
@@ -118,6 +120,7 @@ Use Studio's server-and-clients test mode with at least two clients.
 - [ ] A KO increments only after the victim Humanoid dies.
 - [ ] The victim's Deaths increments once per life.
 - [ ] The victim's streak resets on death.
+- [ ] The Studio training dummy respawns automatically after it is defeated.
 - [ ] A player who contributed the latest damage receives the KO when the target dies within the creator-tag window.
 - [ ] Health HUD follows the current Humanoid and refreshes after respawn.
 - [ ] Combo HUD reflects server acknowledgements, not unconfirmed damage.
