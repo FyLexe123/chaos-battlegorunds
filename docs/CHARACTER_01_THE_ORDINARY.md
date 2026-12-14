@@ -86,7 +86,7 @@ The move names below are working labels, not final marketing names. Damage, fram
 - Opponents can move out of its path; block can mitigate a frontal hit where appropriate.
 - PC uses mouse aim, controller uses right-stick aim, and mobile uses press-and-drag aim with a clear release-to-fire gesture.
 - The projectile must be visually readable but small: no large glowing orb, no persistent trail, and no aura.
-- Choose the final projectile prop only after environment / animation review. A small pebble / harmless piece of loose debris is the current art-direction suggestion, not a fixed requirement.
+- Choose the final projectile prop only after environment / animation review. A plain coin is the current direction; it must be large / contrasted enough to read on a phone without becoming a glowing energy orb.
 
 **Animation needs:** FlickPrep, FlickRelease, Recovery. Markers: Tell, ProjectileRelease, Recover.
 
