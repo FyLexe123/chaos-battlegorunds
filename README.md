@@ -14,7 +14,8 @@ An original, mobile-first Roblox battlegrounds project focused on responsive mov
 - Server-observed jump timing and chronology checks for aerial finishers.
 - Server-side attack cooldown and request throttling.
 - Target selection validated by range, facing, line of sight, and stable scoring.
-- Basic hit feedback and knockback.
+- Lightweight hit effects with finisher-specific visual language.
+- Small camera feedback for the attacker and target.
 
 > The repository scripts have not yet been run in Roblox Studio. This is a code milestone, not a verified playable build. Animation assets and marker-driven hit windows are still pending.
 
