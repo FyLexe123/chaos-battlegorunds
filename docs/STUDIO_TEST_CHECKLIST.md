@@ -4,6 +4,14 @@ This checklist is for the first real runtime verification. Passing a code review
 
 ## Before starting
 
+### R6 and player-selected character tests
+- [ ] In Roblox experience settings, Avatar Type is set to R6.
+- [ ] Every spawned player has Humanoid.RigType == Enum.HumanoidRigType.R6.
+- [ ] The Ordinary is selectable from the roster; it is not forced on all players.
+- [ ] Two clients can select different roster characters and see the correct independent character models.
+- [ ] A player's selected character persists through respawn and is revalidated by the server.
+- [ ] No character selection request can spawn an unowned / unapproved model or bypass the roster / gamepass rules.
+
 - [ ] Open the Rojo project in Roblox Studio.
 - [ ] Confirm ReplicatedStorage/Shared/Config exists.
 - [ ] Confirm ReplicatedStorage/Remotes exists.
@@ -92,6 +100,13 @@ Use Studio's server-and-clients test mode with at least two clients.
 - [ ] One player's finisher does not alter another player's combo state.
 - [ ] Latency does not cause routine Uppercut/Downslam rejection.
 
+### Counter telegraph tests
+- [ ] Not Now displays its pre-counter tell before the active window.
+- [ ] During the active window, the R6 counter pose and forearm / hand cue are visible from the opponent's client.
+- [ ] The cue starts and ends on the server-authoritative counter window, not on an untrusted client timer.
+- [ ] An opponent can recognise the counter, bait it by delaying, and punish the miss recovery.
+- [ ] Counter pose and cue remain readable on a phone at normal combat camera distance.
+
 ## Mobile tests
 
 - [ ] The ATTACK touch button appears and can be tapped repeatedly.
@@ -131,7 +146,7 @@ Use Studio's server-and-clients test mode with at least two clients.
 
 ## Animation and impact presentation
 
-- [ ] Confirm each configured attack animation loads on the correct rig.
+- [ ] Confirm each configured attack animation loads on a standard R6 rig.
 - [ ] Confirm its Hit event marker sends exactly one attack request.
 - [ ] Confirm an animation with an Animation ID but no Hit marker is reported in Output and does not silently create an arbitrary hit.
 - [ ] Confirm M1, Uppercut, and Downslam hit effects use their separate visual treatment.
