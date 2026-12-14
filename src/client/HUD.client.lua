@@ -2,6 +2,7 @@
 -- Responsive, lightweight combat HUD. All values are display-only; server remains authoritative.
 
 local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -55,6 +56,10 @@ local function makeText(
     label.Parent = parent
     return label
 end
+
+pcall(function()
+    StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
+end)
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "ChaosArenaHUD"
