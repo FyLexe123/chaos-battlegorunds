@@ -82,6 +82,16 @@ Use Studio's server-and-clients test mode with at least two clients.
 - [ ] Attack and jump buttons do not overlap important movement controls.
 - [ ] The interface remains usable in supported screen aspect ratios.
 
+## Animation and impact presentation
+
+- [ ] Confirm each configured attack animation loads on the correct rig.
+- [ ] Confirm its Hit event marker sends exactly one attack request.
+- [ ] Confirm an animation with an Animation ID but no Hit marker is reported in Output and does not silently create an arbitrary hit.
+- [ ] Confirm M1, Uppercut, and Downslam hit effects use their separate visual treatment.
+- [ ] Confirm distant clients do not create impact effects beyond EffectMaxDistance.
+- [ ] Confirm camera shake is limited to the attacker and player target.
+- [ ] Confirm temporary effect parts are removed after their tweens.
+
 ## Performance and regression
 
 - [ ] Test at low graphics quality.
