@@ -20,7 +20,7 @@ local Config = {
         M1_4 = "",
         Uppercut = "",
         Downslam = "",
-        FallbackHitDelay = 0.14,
+        HitMarker = "Hit",
     },
 
     Combat = {
