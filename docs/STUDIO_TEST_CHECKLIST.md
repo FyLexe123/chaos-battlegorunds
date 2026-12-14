@@ -12,6 +12,14 @@ This checklist is for the first real runtime verification. Passing a code review
 - [ ] Confirm a character spawns and its default WalkSpeed is 16.
 - [ ] Confirm sprint changes server WalkSpeed to 24 and returns it to 16 when released.
 
+## Test world setup
+
+- [ ] In Studio, confirm the ChaosArena_StudioTestWorld folder appears under Workspace.
+- [ ] Confirm the greybox floor, boundary walls, accent strips, pillars, and spawn point are created.
+- [ ] Confirm the ChaosTrainingDummy appears with a health label.
+- [ ] Confirm the test world is not generated in a live published server.
+- [ ] Confirm the player can reach the dummy without boundary geometry blocking the test lane.
+
 ## Combat sequence tests
 
 Run each test with a reset character and a training target placed in front of the player.
@@ -98,6 +106,7 @@ Use Studio's server-and-clients test mode with at least two clients.
 - [ ] Check client frame rate during repeated hits.
 - [ ] Check server performance with several players.
 - [ ] Confirm temporary impact parts are cleaned up.
+- [ ] Confirm the greybox and training dummy create no recurring per-frame server work.
 - [ ] Respawn repeatedly and confirm no duplicate input connections are created.
 - [ ] Check the Output window for script errors and warnings.
 
