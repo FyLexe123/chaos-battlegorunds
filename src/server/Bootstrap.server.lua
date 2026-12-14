@@ -106,7 +106,10 @@ SprintRequest.OnServerEvent:Connect(function(player: Player, isSprinting: any)
     if typeof(isSprinting) ~= "boolean" then return end
 
     local now = os.clock()
-    if now - (lastSprintRequest[player] or 0) < 0.08 then return end
+    -- Always process sprint release so a very short tap cannot leave sprint stuck.
+    if isSprinting and now - (lastSprintRequest[player] or 0) < 0.08 then
+        return
+    end
     lastSprintRequest[player] = now
     applyWalkSpeed(player, isSprinting)
 end)
@@ -120,7 +123,10 @@ BlockRequest.OnServerEvent:Connect(function(player: Player, enabled: any)
     if not state or not humanoid or humanoid.Health <= 0 then return end
 
     local now = workspace:GetServerTimeNow()
-    if now - state.lastBlockRequestAt < 0.06 then return end
+    -- Always accept block release so a quick tap or focus change cannot leave guard held.
+    if enabled and now - state.lastBlockRequestAt < 0.06 then
+        return
+    end
     state.lastBlockRequestAt = now
 
     state.isBlocking = enabled
