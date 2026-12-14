@@ -15,11 +15,16 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local CombatRequest = Remotes:WaitForChild("CombatRequest") :: RemoteEvent
+local BlockRequest = Remotes:WaitForChild("BlockRequest") :: RemoteEvent
+local DashRequest = Remotes:WaitForChild("DashRequest") :: RemoteEvent
 local CombatHitRequest = Remotes:WaitForChild("CombatHitRequest") :: RemoteEvent
 local CombatFeedback = Remotes:WaitForChild("CombatFeedback") :: RemoteEvent
 local AnimationController = require(script.Parent:WaitForChild("Modules"):WaitForChild("AnimationController"))
 
 local ACTION_NAME = "ChaosArenaAttack"
+local BLOCK_ACTION = "ChaosArenaBlock"
+local DASH_ACTION = "ChaosArenaDash"
+local isBlocking = false
 local lastLocalAttack = 0
 local lastJumpAt = -math.huge
 local localCombo = 0
@@ -75,6 +80,17 @@ local function createImpactEffect(position: Vector3, combo: number, mode: string
         elseif combo == Config.Combat.ComboCount
         then Color3.fromRGB(255, 220, 125)
         else Color3.fromRGB(115, 205, 255)
+
+    if mode == "Blocked" then
+        local shield = newEffectPart("ChaosBlockImpact", position, Color3.fromRGB(110, 225, 255), Enum.Material.Neon)
+        shield.Shape = Enum.PartType.Ball
+        shield.Size = Vector3.new(0.7, 0.7, 0.7)
+        tweenAndCleanup(shield, 0.16, {
+            Size = Vector3.new(2.0, 2.0, 2.0),
+            Transparency = 1,
+        })
+        return
+    end
 
     local flash = newEffectPart("ChaosImpactFlash", position, color, Enum.Material.Neon)
     flash.Shape = Enum.PartType.Ball
@@ -274,13 +290,62 @@ ContextActionService:BindAction(
 ContextActionService:SetTitle(ACTION_NAME, "ATTACK")
 ContextActionService:SetPosition(ACTION_NAME, UDim2.new(0.68, 0, 0.58, 0))
 
+local function blockAction(
+    _actionName: string,
+    inputState: Enum.UserInputState,
+    _inputObject: InputObject
+)
+    if inputState == Enum.UserInputState.Begin then
+        isBlocking = true
+        BlockRequest:FireServer(true)
+    elseif inputState == Enum.UserInputState.End or inputState == Enum.UserInputState.Cancel then
+        isBlocking = false
+        BlockRequest:FireServer(false)
+    end
+
+    return Enum.ContextActionResult.Sink
+end
+
+local function dashAction(
+    _actionName: string,
+    inputState: Enum.UserInputState,
+    _inputObject: InputObject
+)
+    if inputState == Enum.UserInputState.Begin and not isBlocking then
+        DashRequest:FireServer()
+    end
+
+    return Enum.ContextActionResult.Sink
+end
+
+ContextActionService:BindAction(
+    BLOCK_ACTION,
+    blockAction,
+    true,
+    Enum.KeyCode.F,
+    Enum.KeyCode.ButtonL2
+)
+ContextActionService:SetTitle(BLOCK_ACTION, "BLOCK")
+ContextActionService:SetPosition(BLOCK_ACTION, UDim2.new(0.84, 0, 0.45, 0))
+
+ContextActionService:BindAction(
+    DASH_ACTION,
+    dashAction,
+    true,
+    Enum.KeyCode.Q,
+    Enum.KeyCode.ButtonB
+)
+ContextActionService:SetTitle(DASH_ACTION, "DASH")
+ContextActionService:SetPosition(DASH_ACTION, UDim2.new(0.84, 0, 0.29, 0))
+
 CombatFeedback.OnClientEvent:Connect(function(
     kind: string,
     position: Vector3?,
     combo: number,
     mode: string?,
-    arg5: number?,
-    arg6: number?
+    arg5: any?,
+    arg6: any?,
+    arg7: boolean?
 )
     if kind == "State" then
         local requestId = arg6
@@ -302,6 +367,18 @@ CombatFeedback.OnClientEvent:Connect(function(
         return
     end
 
+    if kind == "BlockState" then
+        isBlocking = arg5 == true
+        return
+    end
+
+    if kind == "Dash" then
+        if position then
+            requestCameraShake(0.035, 0.08)
+        end
+        return
+    end
+
     if kind == "Hit" and position then
         local character = player.Character
         local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -309,14 +386,14 @@ CombatFeedback.OnClientEvent:Connect(function(
 
         local distance = (root.Position - position).Magnitude
         if distance <= Config.Combat.EffectMaxDistance then
-            createImpactEffect(position, combo, mode or "Normal")
+            createImpactEffect(position, combo, if arg7 then "Blocked" else (mode or "Normal"))
         end
 
         local attackerUserId = arg5
         local targetUserId = arg6
         if player.UserId == attackerUserId or player.UserId == targetUserId then
-            local intensity = if mode == "Normal"
-                then Config.Combat.NormalCameraShake
+            local intensity = if arg7 then Config.Combat.NormalCameraShake * 0.45
+                elseif mode == "Normal" then Config.Combat.NormalCameraShake
                 else Config.Combat.FinisherCameraShake
             local duration = if mode == "Normal"
                 then Config.Combat.NormalShakeDuration
@@ -328,6 +405,8 @@ end)
 
 player.CharacterAdded:Connect(function()
     AnimationController.StopAll()
+    isBlocking = false
+    BlockRequest:FireServer(false)
     lastJumpAt = -math.huge
     lastLocalAttack = 0
     localCombo = 0
