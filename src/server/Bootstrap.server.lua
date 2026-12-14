@@ -1,6 +1,7 @@
 --!strict
--- Server-authoritative movement and combat.
--- Clients request an action; this script validates and resolves its gameplay result.
+-- Server-authoritative movement and two-phase combat.
+-- The client submits attack intent first; a separate hit request resolves contact.
+-- Damage, target selection, combo progression, and knockback remain server-owned.
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -29,6 +30,7 @@ end
 
 local SprintRequest = getOrCreateRemote("SprintRequest")
 local CombatRequest = getOrCreateRemote("CombatRequest")
+local CombatHitRequest = getOrCreateRemote("CombatHitRequest")
 local CombatFeedback = getOrCreateRemote("CombatFeedback")
 
 type CombatState = {
@@ -38,9 +40,19 @@ type CombatState = {
     lastJumpAt: number,
     lastComboHitAt: number,
     lastRequestAt: number,
+    lastHitRequestAt: number,
+    lastRequestId: number,
+}
+
+type PendingAttack = {
+    character: Model,
+    mode: string,
+    comboIndex: number,
+    acceptedAt: number,
 }
 
 local combatState: {[Player]: CombatState} = {}
+local pendingAttacks: {[Player]: {[number]: PendingAttack}} = {}
 local lastSprintRequest: {[Player]: number} = {}
 
 local function newCombatState(): CombatState
@@ -51,22 +63,25 @@ local function newCombatState(): CombatState
         lastJumpAt = -math.huge,
         lastComboHitAt = 0,
         lastRequestAt = 0,
+        lastHitRequestAt = 0,
+        lastRequestId = 0,
     }
 end
 
-local function sendState(player: Player, state: CombatState, status: string)
+local function sendState(player: Player, state: CombatState, status: string, requestId: number)
     CombatFeedback:FireClient(
         player,
         "State",
         nil,
         state.combo,
         status,
-        state.lastCombo
+        state.lastCombo,
+        requestId
     )
 end
 
-local function rejectRequest(player: Player, state: CombatState)
-    sendState(player, state, "Rejected")
+local function rejectRequest(player: Player, state: CombatState, requestId: number)
+    sendState(player, state, "Rejected", requestId)
 end
 
 local function applyWalkSpeed(player: Player, isSprinting: boolean)
@@ -74,7 +89,7 @@ local function applyWalkSpeed(player: Player, isSprinting: boolean)
     if not character then return end
 
     local humanoid = character:FindFirstChildOfClass("Humanoid")
-    if not humanoid then return end
+    if not humanoid or humanoid.Health <= 0 then return end
 
     humanoid.WalkSpeed = if isSprinting
         then Config.Movement.SprintSpeed
@@ -132,8 +147,7 @@ local function findTarget(attacker: Player): (Humanoid?, BasePart?)
         overlapParams
     )
 
-    -- Spatial-query result order is not deterministic. Score every valid target
-    -- and select the best candidate instead of accepting the first returned part.
+    -- Query order is not deterministic. Score valid targets and use a stable tie-break.
     local candidates: {[Model]: {humanoid: Humanoid, root: BasePart, score: number, tieKey: string}} = {}
 
     for _, part in parts do
@@ -154,11 +168,10 @@ local function findTarget(attacker: Player): (Humanoid?, BasePart?)
                     if facingDot >= Config.Combat.MinimumFacingDot
                         and hasLineOfSight(character, model, root.Position, targetRoot.Position) then
 
-                        local score = distance - (facingDot * 2.5)
                         candidates[model] = {
                             humanoid = humanoid,
                             root = targetRoot,
-                            score = score,
+                            score = distance - (facingDot * 2.5),
                             tieKey = model:GetFullName(),
                         }
                     end
@@ -188,7 +201,14 @@ local function findTarget(attacker: Player): (Humanoid?, BasePart?)
     return bestHumanoid, bestRoot
 end
 
-local function onCombatRequest(player: Player, requestedMode: any)
+local function isValidRequestId(requestId: any): boolean
+    return typeof(requestId) == "number"
+        and requestId == math.floor(requestId)
+        and requestId >= 1
+        and requestId <= 2147483647
+end
+
+local function onCombatRequest(player: Player, requestedMode: any, requestId: any)
     local state = combatState[player]
     if not state then
         state = newCombatState()
@@ -197,18 +217,24 @@ local function onCombatRequest(player: Player, requestedMode: any)
 
     local now = workspace:GetServerTimeNow()
 
-    -- Throttle every request before inspecting its payload, including malformed ones.
+    -- Throttle every intent before inspecting its payload.
     if now - state.lastRequestAt < 0.05 then
         return
     end
     state.lastRequestAt = now
 
+    if not isValidRequestId(requestId) or requestId <= state.lastRequestId then
+        return
+    end
+    state.lastRequestId = requestId
+
     if requestedMode ~= "Normal" and requestedMode ~= "Uppercut" and requestedMode ~= "Downslam" then
-        rejectRequest(player, state)
+        rejectRequest(player, state, requestId)
         return
     end
 
     if now - state.lastAttack < Config.Combat.AttackCooldown then
+        rejectRequest(player, state, requestId)
         return
     end
 
@@ -219,8 +245,8 @@ local function onCombatRequest(player: Player, requestedMode: any)
 
     local character = player.Character
     local ownHumanoid = character and character:FindFirstChildOfClass("Humanoid")
-    if not ownHumanoid or ownHumanoid.Health <= 0 then
-        rejectRequest(player, state)
+    if not character or not ownHumanoid or ownHumanoid.Health <= 0 then
+        rejectRequest(player, state, requestId)
         return
     end
 
@@ -230,7 +256,7 @@ local function onCombatRequest(player: Player, requestedMode: any)
         if state.combo ~= Config.Combat.ComboCount - 1
             or not isAirborne(ownHumanoid)
             or state.lastJumpAt <= state.lastComboHitAt then
-            rejectRequest(player, state)
+            rejectRequest(player, state, requestId)
             return
         end
 
@@ -240,13 +266,13 @@ local function onCombatRequest(player: Player, requestedMode: any)
         if requestedMode == "Uppercut" then
             if jumpAge < -tolerance
                 or jumpAge > Config.Combat.UppercutInputWindow + tolerance then
-                rejectRequest(player, state)
+                rejectRequest(player, state, requestId)
                 return
             end
         else
             if jumpAge < Config.Combat.UppercutInputWindow - tolerance
                 or jumpAge > Config.Combat.DownslamInputWindow + tolerance then
-                rejectRequest(player, state)
+                rejectRequest(player, state, requestId)
                 return
             end
         end
@@ -268,26 +294,73 @@ local function onCombatRequest(player: Player, requestedMode: any)
     state.lastAttack = now
     state.lastCombo = now
 
-    -- Acknowledge the authoritative combo state. The client does not decide hits,
-    -- damage, target selection, or the server's real combo count.
-    sendState(player, state, "Accepted")
+    local playerPending = pendingAttacks[player]
+    if not playerPending then
+        playerPending = {}
+        pendingAttacks[player] = playerPending
+    end
 
-    local targetHumanoid, targetRoot = findTarget(player)
-    if not targetHumanoid or not targetRoot then
-        CombatFeedback:FireClient(player, "Swing", nil, comboIndex, requestedMode)
+    playerPending[requestId] = {
+        character = character,
+        mode = requestedMode,
+        comboIndex = comboIndex,
+        acceptedAt = now,
+    }
+
+    task.delay(Config.Combat.HitRequestMaxDelay + 0.15, function()
+        local currentPending = pendingAttacks[player]
+        if currentPending then
+            currentPending[requestId] = nil
+        end
+    end)
+
+    sendState(player, state, "Accepted", requestId)
+end
+
+local function onCombatHitRequest(player: Player, requestId: any)
+    if not isValidRequestId(requestId) then return end
+
+    local state = combatState[player]
+    local playerPending = pendingAttacks[player]
+    local pending = playerPending and playerPending[requestId]
+    if not state or not pending then return end
+
+    local now = workspace:GetServerTimeNow()
+    if now - state.lastHitRequestAt < 0.02 then return end
+    state.lastHitRequestAt = now
+
+    local elapsed = now - pending.acceptedAt
+    if elapsed < Config.Combat.HitRequestMinDelay then
         return
     end
 
-    local damage = Config.Combat.DamagePerHit[comboIndex]
-    if requestedMode == "Uppercut" then
+    playerPending[requestId] = nil
+    if elapsed > Config.Combat.HitRequestMaxDelay then
+        return
+    end
+
+    local character = player.Character
+    if not character or character ~= pending.character then return end
+
+    local ownHumanoid = character:FindFirstChildOfClass("Humanoid")
+    if not ownHumanoid or ownHumanoid.Health <= 0 then return end
+
+    local targetHumanoid, targetRoot = findTarget(player)
+    if not targetHumanoid or not targetRoot then
+        CombatFeedback:FireClient(player, "Swing", nil, pending.comboIndex, pending.mode)
+        return
+    end
+
+    local damage = Config.Combat.DamagePerHit[pending.comboIndex]
+    if pending.mode == "Uppercut" then
         damage = Config.Combat.UppercutDamage
-    elseif requestedMode == "Downslam" then
+    elseif pending.mode == "Downslam" then
         damage = Config.Combat.DownslamDamage
     end
 
     targetHumanoid:TakeDamage(damage)
 
-    local attackerRoot = character and character:FindFirstChild("HumanoidRootPart")
+    local attackerRoot = character:FindFirstChild("HumanoidRootPart")
     if attackerRoot and attackerRoot:IsA("BasePart") then
         local offset = targetRoot.Position - attackerRoot.Position
         local direction = if offset.Magnitude > 0.01
@@ -296,18 +369,18 @@ local function onCombatRequest(player: Player, requestedMode: any)
 
         local impulse: Vector3
 
-        if requestedMode == "Uppercut" then
+        if pending.mode == "Uppercut" then
             impulse = (
                 direction * 12
                 + Vector3.new(0, Config.Combat.UppercutLaunch, 0)
             ) * targetRoot.AssemblyMass
-        elseif requestedMode == "Downslam" then
+        elseif pending.mode == "Downslam" then
             impulse = (
                 direction * 10
                 + Vector3.new(0, -Config.Combat.DownslamForce, 0)
             ) * targetRoot.AssemblyMass
         else
-            local force = if comboIndex == Config.Combat.ComboCount
+            local force = if pending.comboIndex == Config.Combat.ComboCount
                 then Config.Combat.FinisherKnockback
                 else Config.Combat.Knockback
 
@@ -328,18 +401,19 @@ local function onCombatRequest(player: Player, requestedMode: any)
     CombatFeedback:FireAllClients(
         "Hit",
         targetRoot.Position,
-        comboIndex,
-        requestedMode,
+        pending.comboIndex,
+        pending.mode,
         player.UserId,
         if targetPlayer then targetPlayer.UserId else 0
     )
 end
 
 CombatRequest.OnServerEvent:Connect(onCombatRequest)
+CombatHitRequest.OnServerEvent:Connect(onCombatHitRequest)
 
 local function onCharacterAdded(player: Player, character: Model)
-    local state = newCombatState()
-    combatState[player] = state
+    combatState[player] = newCombatState()
+    pendingAttacks[player] = {}
 
     local humanoid = character:WaitForChild("Humanoid", 10)
     if not humanoid or not humanoid:IsA("Humanoid") then return end
@@ -357,6 +431,8 @@ end
 
 local function onPlayerAdded(player: Player)
     combatState[player] = newCombatState()
+    pendingAttacks[player] = {}
+
     player.CharacterAdded:Connect(function(character)
         onCharacterAdded(player, character)
     end)
@@ -374,6 +450,7 @@ end
 Players.PlayerRemoving:Connect(function(player)
     lastSprintRequest[player] = nil
     combatState[player] = nil
+    pendingAttacks[player] = nil
 end)
 
-print("[CHAOS ARENA] Server-authoritative combat core initialized.")
+print("[CHAOS ARENA] Two-phase server-authoritative combat initialized.")
