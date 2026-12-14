@@ -61,7 +61,7 @@ local function sendState(player: Player, state: CombatState, status: string)
         nil,
         state.combo,
         status,
-        workspace:GetServerTimeNow()
+        state.lastCombo
     )
 end
 
