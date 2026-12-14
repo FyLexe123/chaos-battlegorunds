@@ -30,7 +30,7 @@ The game should feel:
 
 Recommended first public loop:
 1. Player joins and enters the active arena directly; there is no main menu at launch.
-2. Player spawns as their last-used character.
+2. Player spawns with their own Roblox avatar appearance on the R6 rig and their last-used moveset.
 3. Player fights in the first free-for-all arena.
 4. The game records session eliminations, deaths, and streaks.
 5. Player respawns and can re-enter quickly.
@@ -414,7 +414,7 @@ The first playable milestone is not a public launch. It is a private test with o
 - Animation marker-driven attack windows.
 - Complete movement state machine.
 - Block, dash, parry, guard break, hitstun, ragdoll, recovery.
-- Character selection and signature abilities.
+- Moveset selection and signature abilities.
 - Ultimate / awakening.
 - Arena geometry, spawn flow, lobby, training dummy.
 - Full HUD, cooldown UI, kill feed, settings.
@@ -623,13 +623,13 @@ These decisions supersede older generic recommendations in this document where t
 
 - Product name: **Supreme Battlegrounds**. The repository slug remains unchanged.
 - Platform goal: deliver a high-quality experience on both PC and mobile. Neither platform is a secondary afterthought; controls and layout should adapt to the device while preserving the same combat rules.
-- No main menu at launch. Players enter the arena directly and spawn as their last-used character.
+- No main menu at launch. Players enter the arena directly, retain their own Roblox avatar appearance on an R6 rig, and load their last-used moveset.
 - Keep Roblox's default health UI. Do not add a duplicate custom health bar.
 - Do not show persistent combo popups, KO notifications, large stat cards, or a large logo panel.
 - Upper-right controls, in order: Character, Settings, Emote wheel.
 - Four ability buttons sit in one horizontal row at the lower-right. The Ultimate meter sits immediately above them.
 - Keep the centre of the screen clear and make mobile touch targets large enough without obscuring combat.
-- Character quick panel, settings panel, and emote wheel are planned; their functional integrations are not complete.
+- Moveset quick panel, settings panel, and emote wheel are planned; their functional integrations are not complete.
 - Normal M1 and regular abilities retain the normal third-person camera. No cinematic camera cuts for ordinary attacks.
 - Cinematic camera framing is reserved for selected Ultimate-mode ability sequences / finishers, and must return control promptly.
 
@@ -875,3 +875,35 @@ Not Now must visibly announce its counter state to opponents. It now requires:
 6. Update the test checklist: R6 spawn, two players with different selected characters, respawn persistence, counter tell visible from opponent client, and mobile readability.
 
 The current Rojo place build passing does **not** prove the experience is configured for R6 in Roblox Studio. The place's Avatar Type setting and actual spawned rig still require Studio verification.
+
+
+## 39. Player-owned Roblox avatars and moveset selection — clarified 2026-12-15
+
+This section supersedes earlier wording in this plan that described The Ordinary and the second option as selectable character models.
+
+### Non-negotiable player identity rule
+- Every player uses the Roblox avatar they personally designed and equipped on their Roblox account.
+- Do not replace the player's appearance with The Ordinary, a second custom fighter model, or any other fixed body.
+- The game uses the standard **R6** character rig. Roblox avatar appearance is loaded onto that R6 character; the R6 requirement does not mean all players share one avatar.
+- R6 compatibility has limits. Test user-created outfits, accessories, body proportions, and scaling in Studio. Do not promise exact reproduction of appearance features that require R15-only body parts or joints.
+- Each player has an independent moveset selection. Multiple players may choose the same moveset.
+
+### What the selection UI actually selects
+- The Character button is a **moveset picker**, not an avatar / body selector.
+- Launch option 1: **The Ordinary** — free moveset.
+- Launch option 2: second moveset — Early Access Gamepass.
+- Selecting an option changes the player's four abilities, Ultimate kit, move animations / effects, and combat identity. It does not change their Roblox avatar, clothes, accessories, face, or body into a different character model.
+- The server validates the selected moveset and Gamepass entitlement. Clients cannot submit arbitrary move IDs, animation IDs, or locked movesets.
+- The selected moveset is stored independently from the Roblox avatar appearance and restored on respawn / rejoin when persistence is implemented.
+
+### Correct engineering path
+1. Keep Roblox's normal player-character appearance loading; set the experience Avatar Type to R6 in Studio and verify `Humanoid.RigType == Enum.HumanoidRigType.R6`.
+2. Do not build a custom character replacement / morph pipeline for roster selection.
+3. Add a server-owned `SelectedMoveset` player attribute or session record with an allowlisted moveset ID.
+4. Bind combat ability requests to the server-validated selected moveset; resolve ability definitions from server-owned configuration.
+5. Apply a moveset change at the next safe respawn without replacing the player's avatar model.
+6. Test two or more clients with visibly different Roblox avatars and different movesets; verify both avatar appearances remain unchanged through selection and respawn.
+7. Test R6 appearance compatibility with varied user avatars, accessories, and clothing before approving production.
+
+### Next implementation priority
+The next foundation task is the **server-authoritative moveset selection layer over the existing Roblox avatar spawn**, not custom character spawning. After this is in place, connect the visible counter tell / active cue to its server-authoritative state, then continue with the reusable ability framework and Passing By.
