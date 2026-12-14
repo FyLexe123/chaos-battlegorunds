@@ -48,7 +48,7 @@ This document is the handoff for the first animation-production session in Roblo
 
 Every attack animation must contain an event marker named **Hit** at the exact contact frame.
 
-The client animation controller listens with AnimationTrack:GetMarkerReachedSignal("Hit"). When the marker fires, the attack request is sent to the server. If an animation ID is configured but its Hit marker is missing, the attack intentionally does not silently fall back to an arbitrary timing; Studio Output will show a warning when the track ends.
+The client animation controller listens with AnimationTrack:GetMarkerReachedSignal("Hit"). The attack intent is registered with the server at the player's input time. When this marker fires, the separate hit request is sent to resolve contact on the server. If an animation ID is configured but its Hit marker is missing, the attack intentionally does not silently fall back to an arbitrary timing; Studio Output will show a warning when the track ends.
 
 Suggested marker convention for later expansion:
 - Hit — contact frame; sends the validated attack request.
