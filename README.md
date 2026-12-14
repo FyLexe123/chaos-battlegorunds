@@ -60,6 +60,7 @@ Supreme Battlegrounds uses familiar battlegrounds genre conventions while keepin
 - [Master game design and technical plan](docs/MASTER_GAME_PLAN.md)
 - [Studio test checklist](docs/STUDIO_TEST_CHECKLIST.md)
 - [Animation asset guide](docs/ANIMATION_ASSET_GUIDE.md)
+- [Technical audit and debugging record](docs/TECHNICAL_AUDIT.md)
 
 ## Development
 
