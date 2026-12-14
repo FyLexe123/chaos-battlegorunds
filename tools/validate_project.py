@@ -63,14 +63,19 @@ require("SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)" not in hud_source,
 # Regression guards added during the source-level debugging pass.
 require("hitRequestQueued" in server_source,
         "early animation hit markers must be queued, not silently discarded")
-require("initializedPlayers" in server_source and "humanoidStateConnections" in server_source,
+require("initializedPlayers" in server_source
+        and "humanoidStateConnections" in server_source
+        and "oldConnection:Disconnect()" in server_source
+        and "stateConnection:Disconnect()" in server_source,
         "player/character lifecycle setup must be idempotent and clean up state listeners")
 require('workspace:GetPropertyChangedSignal("CurrentCamera")' in client_sources,
         "sprint FOV must follow replacement CurrentCamera instances")
 require("SupremeWhiffStreak" in client_sources,
         "accepted swings without a target must have a lightweight whiff response")
-require("SupremeImpactDust" in client_sources and "Enum.Material.SmoothPlastic" in client_sources,
-        "ordinary-character impact feedback must not rely on neon energy bursts")
+require("SupremeImpactDust" in client_sources
+        and "Enum.Material.SmoothPlastic" in client_sources
+        and '"ChaosFinisherSlash"' in client_sources,
+        "ordinary-character impact and grounded finisher feedback must use subdued materials")
 
 character_doc = ROOT / "docs/CHARACTER_01_THE_ORDINARY.md"
 require(character_doc.is_file(), "The Ordinary character design sheet is missing")
