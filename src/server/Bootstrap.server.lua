@@ -314,7 +314,19 @@ local function onCombatRequest(player: Player, requestedMode: any)
         targetRoot:ApplyImpulse(impulse)
     end
 
-    CombatFeedback:FireAllClients("Hit", targetRoot.Position, comboIndex, requestedMode)
+    local targetModel = targetHumanoid.Parent
+    local targetPlayer = if targetModel and targetModel:IsA("Model")
+        then Players:GetPlayerFromCharacter(targetModel)
+        else nil
+
+    CombatFeedback:FireAllClients(
+        "Hit",
+        targetRoot.Position,
+        comboIndex,
+        requestedMode,
+        player.UserId,
+        if targetPlayer then targetPlayer.UserId else 0
+    )
 end
 
 CombatRequest.OnServerEvent:Connect(onCombatRequest)
