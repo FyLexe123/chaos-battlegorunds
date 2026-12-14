@@ -101,13 +101,13 @@ local function newEffectPart(
 end
 
 local function createImpactEffect(position: Vector3, combo: number, mode: string)
-    local color = if mode == "Uppercut"
-        then Color3.fromRGB(90, 218, 255)
-        elseif mode == "Downslam"
-        then Color3.fromRGB(255, 145, 72)
+    -- The Ordinary should read as an everyday person, not an always-charged
+    -- energy fighter. Keep normal / aerial contact feedback dusty and neutral.
+    local color = if mode == "Blocked"
+        then Color3.fromRGB(145, 166, 180)
         elseif combo == Config.Combat.ComboCount
-        then Color3.fromRGB(255, 220, 125)
-        else Color3.fromRGB(115, 205, 255)
+        then Color3.fromRGB(205, 195, 174)
+        else Color3.fromRGB(178, 174, 163)
 
     if mode == "Blocked" then
         local shield = newEffectPart("ChaosBlockImpact", position, Color3.fromRGB(110, 225, 255), Enum.Material.Neon)
@@ -120,12 +120,13 @@ local function createImpactEffect(position: Vector3, combo: number, mode: string
         return
     end
 
-    local flash = newEffectPart("ChaosImpactFlash", position, color, Enum.Material.Neon)
+    local flash = newEffectPart("SupremeImpactDust", position, color, Enum.Material.SmoothPlastic)
     flash.Shape = Enum.PartType.Ball
-    flash.Size = Vector3.new(0.35, 0.35, 0.35)
-    tweenAndCleanup(flash, 0.18, {
-        Size = if mode == "Normal" then Vector3.new(2.1, 2.1, 2.1)
-            else Vector3.new(3.1, 3.1, 3.1),
+    flash.Transparency = 0.22
+    flash.Size = Vector3.new(0.25, 0.25, 0.25)
+    tweenAndCleanup(flash, 0.16, {
+        Size = if mode == "Normal" then Vector3.new(1.15, 0.7, 1.15)
+            else Vector3.new(1.8, 0.9, 1.8),
         Transparency = 1,
     })
 
@@ -135,7 +136,7 @@ local function createImpactEffect(position: Vector3, combo: number, mode: string
                 "ChaosUppercutSlash",
                 position + Vector3.new(index * 0.55, 0.8, 0),
                 color,
-                Enum.Material.Neon
+                Enum.Material.SmoothPlastic
             )
             slash.Size = Vector3.new(0.12, 1.5, 0.12)
             slash.CFrame = CFrame.new(slash.Position) * CFrame.Angles(0, 0, math.rad(index * 18))
@@ -152,7 +153,7 @@ local function createImpactEffect(position: Vector3, combo: number, mode: string
                 "ChaosDownslamSpoke",
                 groundPosition,
                 color,
-                Enum.Material.Neon
+                Enum.Material.SmoothPlastic
             )
             spoke.Size = Vector3.new(0.14, 0.08, 1.15)
             spoke.CFrame = CFrame.new(groundPosition) * CFrame.Angles(0, angle, 0)
@@ -438,6 +439,28 @@ CombatFeedback.OnClientEvent:Connect(function(
         elseif blockHighlight then
             blockHighlight:Destroy()
             blockHighlight = nil
+        end
+        return
+    end
+
+    if kind == "Swing" then
+        -- A miss is a light, non-damaging cue rather than a bright impact burst.
+        local character = player.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        if root and root:IsA("BasePart") then
+            local streak = newEffectPart(
+                "SupremeWhiffStreak",
+                root.Position + root.CFrame.LookVector * 2 + Vector3.new(0, 1, 0),
+                Color3.fromRGB(190, 186, 174),
+                Enum.Material.SmoothPlastic
+            )
+            streak.Size = Vector3.new(0.05, 0.05, 1.25)
+            streak.CFrame = root.CFrame * CFrame.new(0, 1, -2)
+            streak.Transparency = 0.18
+            tweenAndCleanup(streak, 0.12, {
+                Size = Vector3.new(0.03, 0.03, 2.0),
+                Transparency = 1,
+            })
         end
         return
     end
