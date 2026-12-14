@@ -532,3 +532,16 @@ A reusable client animation loader has been added under src/client/Modules/Anima
 - Animation IDs are intentionally blank because no character animation assets have yet been authored and published in Roblox Studio.
 
 See docs/ANIMATION_ASSET_GUIDE.md for the asset list and marker convention.
+
+
+## 24. Studio greybox environment
+
+A Studio-only test world has been added at src/server/World/StudioTestWorld.lua.
+
+- It is only built when RunService:IsStudio() returns true; live servers do not create it.
+- It creates a simple floor, perimeter barriers, low-cost orientation strips, a few pillars, and a dedicated spawn point.
+- It creates a basic welded training dummy with a Humanoid and visible health label.
+- The dummy is intended for initial hit detection, damage, and knockback checks, not as a final character model.
+- This greybox is test infrastructure only. The production arena still needs original environmental art and a visual pass based on the user's supplied references.
+
+The Bootstrap server script loads this module only in Studio.
