@@ -7,7 +7,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
-local camera = workspace.CurrentCamera
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Config"))
 local SprintRequest = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("SprintRequest") :: RemoteEvent
@@ -17,12 +16,14 @@ local isSprinting = false
 local activeTween: Tween? = nil
 
 local function setCameraFov(sprinting: boolean)
+    local camera = workspace.CurrentCamera
     if not camera then
         return
     end
 
     if activeTween then
         activeTween:Cancel()
+        activeTween = nil
     end
 
     local targetFov = if sprinting
@@ -36,6 +37,10 @@ local function setCameraFov(sprinting: boolean)
     )
     activeTween:Play()
 end
+
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+    setCameraFov(isSprinting)
+end)
 
 local function setSprinting(enabled: boolean)
     if isSprinting == enabled then
