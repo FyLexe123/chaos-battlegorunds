@@ -1,5 +1,6 @@
 --!strict
--- Server-authoritative movement and prototype combat.
+-- Server-authoritative movement and combat.
+-- Clients request an action; this script validates and resolves its gameplay result.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -24,9 +25,32 @@ local SprintRequest = getOrCreateRemote("SprintRequest")
 local CombatRequest = getOrCreateRemote("CombatRequest")
 local CombatFeedback = getOrCreateRemote("CombatFeedback")
 
-local lastSprintRequest: {[Player]: number} = {}
-type CombatState = {combo: number, lastAttack: number, lastCombo: number}
+type CombatState = {
+    combo: number,
+    lastAttack: number,
+    lastCombo: number,
+    lastJumpAt: number,
+}
+
 local combatState: {[Player]: CombatState} = {}
+local lastSprintRequest: {[Player]: number} = {}
+
+local function newCombatState(): CombatState
+    return {
+        combo = 0,
+        lastAttack = 0,
+        lastCombo = 0,
+        lastJumpAt = -math.huge,
+    }
+end
+
+local function sendState(player: Player, state: CombatState, status: string)
+    CombatFeedback:FireClient(player, "State", nil, state.combo, status)
+end
+
+local function rejectRequest(player: Player, state: CombatState)
+    sendState(player, state, "Rejected")
+end
 
 local function applyWalkSpeed(player: Player, isSprinting: boolean)
     local character = player.Character
@@ -49,6 +73,27 @@ SprintRequest.OnServerEvent:Connect(function(player: Player, isSprinting: any)
     applyWalkSpeed(player, isSprinting)
 end)
 
+local function isAirborne(humanoid: Humanoid): boolean
+    local currentState = humanoid:GetState()
+    return humanoid.FloorMaterial == Enum.Material.Air
+        and (currentState == Enum.HumanoidStateType.Jumping
+            or currentState == Enum.HumanoidStateType.Freefall)
+end
+
+local function hasLineOfSight(
+    attackerCharacter: Model,
+    targetCharacter: Model,
+    origin: Vector3,
+    destination: Vector3
+): boolean
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {attackerCharacter}
+
+    local result = workspace:Raycast(origin, destination - origin, params)
+    return result == nil or result.Instance:IsDescendantOf(targetCharacter)
+end
+
 local function findTarget(attacker: Player): (Humanoid?, BasePart?)
     local character = attacker.Character
     if not character then return nil, nil end
@@ -60,47 +105,79 @@ local function findTarget(attacker: Player): (Humanoid?, BasePart?)
     end
 
     local boxCFrame = root.CFrame * CFrame.new(0, 0, -Config.Combat.HitboxForwardOffset)
-    local params = OverlapParams.new()
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    params.FilterDescendantsInstances = {character}
+    local overlapParams = OverlapParams.new()
+    overlapParams.FilterType = Enum.RaycastFilterType.Exclude
+    overlapParams.FilterDescendantsInstances = {character}
 
-    local parts = workspace:GetPartBoundsInBox(boxCFrame, Config.Combat.HitboxSize, params)
-    local seen: {[Humanoid]: boolean} = {}
+    local parts = workspace:GetPartBoundsInBox(
+        boxCFrame,
+        Config.Combat.HitboxSize,
+        overlapParams
+    )
+
+    -- Spatial-query result order is not deterministic. Score every valid target
+    -- and select the best candidate instead of accepting the first returned part.
+    local candidates: {[Model]: {humanoid: Humanoid, root: BasePart, score: number}} = {}
 
     for _, part in parts do
         local model = part:FindFirstAncestorOfClass("Model")
-        if model then
+        if model and model ~= character then
             local humanoid = model:FindFirstChildOfClass("Humanoid")
             local targetRoot = model:FindFirstChild("HumanoidRootPart")
-            if humanoid and targetRoot and humanoid.Health > 0 and not seen[humanoid] then
-                seen[humanoid] = true
-                return humanoid, targetRoot :: BasePart
+
+            if humanoid and targetRoot and targetRoot:IsA("BasePart")
+                and humanoid.Health > 0 and not candidates[model] then
+
+                local offset = targetRoot.Position - root.Position
+                local distance = offset.Magnitude
+
+                if distance > 0.01 and distance <= Config.Combat.MaxTargetDistance then
+                    local facingDot = root.CFrame.LookVector:Dot(offset.Unit)
+
+                    if facingDot >= Config.Combat.MinimumFacingDot
+                        and hasLineOfSight(character, model, root.Position, targetRoot.Position) then
+
+                        local score = distance - (facingDot * 2.5)
+                        candidates[model] = {
+                            humanoid = humanoid,
+                            root = targetRoot,
+                            score = score,
+                        }
+                    end
+                end
             end
         end
     end
 
-    return nil, nil
+    local bestHumanoid: Humanoid? = nil
+    local bestRoot: BasePart? = nil
+    local bestScore = math.huge
+
+    for _, candidate in pairs(candidates) do
+        if candidate.score < bestScore then
+            bestScore = candidate.score
+            bestHumanoid = candidate.humanoid
+            bestRoot = candidate.root
+        end
+    end
+
+    return bestHumanoid, bestRoot
 end
 
-local function isAirborne(humanoid: Humanoid): boolean
-    local state = humanoid:GetState()
-    return humanoid.FloorMaterial == Enum.Material.Air
-        or state == Enum.HumanoidStateType.Jumping
-        or state == Enum.HumanoidStateType.Freefall
-end
-
-CombatRequest.OnServerEvent:Connect(function(player: Player, requestedMode: any)
+local function onCombatRequest(player: Player, requestedMode: any)
     if requestedMode ~= "Normal" and requestedMode ~= "Uppercut" and requestedMode ~= "Downslam" then
+        local existingState = combatState[player]
+        if existingState then rejectRequest(player, existingState) end
         return
     end
 
-    local now = os.clock()
     local state = combatState[player]
     if not state then
-        state = {combo = 0, lastAttack = 0, lastCombo = 0}
+        state = newCombatState()
         combatState[player] = state
     end
 
+    local now = os.clock()
     if now - state.lastAttack < Config.Combat.AttackCooldown then
         return
     end
@@ -111,70 +188,134 @@ CombatRequest.OnServerEvent:Connect(function(player: Player, requestedMode: any)
 
     local character = player.Character
     local ownHumanoid = character and character:FindFirstChildOfClass("Humanoid")
-    if not ownHumanoid or ownHumanoid.Health <= 0 then return end
-
-    local specialMode = requestedMode == "Uppercut" or requestedMode == "Downslam"
-    if specialMode then
-        -- Special finishers are only valid after the first three M1 hits and while airborne.
-        if state.combo ~= 3 or not isAirborne(ownHumanoid) then
-            return
-        end
+    if not ownHumanoid or ownHumanoid.Health <= 0 then
+        rejectRequest(player, state)
+        return
     end
 
-    local comboIndex = state.combo + 1
-    if specialMode then
-        comboIndex = 4
+    local comboIndex: number
+
+    if requestedMode == "Uppercut" or requestedMode == "Downslam" then
+        if state.combo ~= Config.Combat.ComboCount - 1 or not isAirborne(ownHumanoid) then
+            rejectRequest(player, state)
+            return
+        end
+
+        local jumpAge = now - state.lastJumpAt
+        local tolerance = Config.Combat.InputTimingTolerance
+
+        if requestedMode == "Uppercut" then
+            if jumpAge < -tolerance
+                or jumpAge > Config.Combat.UppercutInputWindow + tolerance then
+                rejectRequest(player, state)
+                return
+            end
+        else
+            if jumpAge < Config.Combat.UppercutInputWindow - tolerance
+                or jumpAge > Config.Combat.DownslamInputWindow + tolerance then
+                rejectRequest(player, state)
+                return
+            end
+        end
+
+        comboIndex = Config.Combat.ComboCount
         state.combo = 0
     else
-        state.combo = comboIndex % Config.Combat.ComboCount
+        comboIndex = state.combo + 1
+        if comboIndex >= Config.Combat.ComboCount then
+            state.combo = 0
+        else
+            state.combo = comboIndex
+        end
     end
 
     state.lastAttack = now
     state.lastCombo = now
 
+    -- Acknowledge the authoritative combo state. The client does not decide hits,
+    -- damage, target selection, or the server's real combo count.
+    sendState(player, state, "Accepted")
+
     local targetHumanoid, targetRoot = findTarget(player)
-    if targetHumanoid and targetRoot then
-        local damage = Config.Combat.DamagePerHit[comboIndex]
-        if requestedMode == "Uppercut" then
-            damage = Config.Combat.UppercutDamage
-        elseif requestedMode == "Downslam" then
-            damage = Config.Combat.DownslamDamage
-        end
-        targetHumanoid:TakeDamage(damage)
-
-        local attackerRoot = character and character:FindFirstChild("HumanoidRootPart")
-        if attackerRoot and attackerRoot:IsA("BasePart") then
-            local offset = targetRoot.Position - attackerRoot.Position
-            local direction = if offset.Magnitude > 0.01 then offset.Unit else attackerRoot.CFrame.LookVector
-            local impulse: Vector3
-
-            if requestedMode == "Uppercut" then
-                impulse = (direction * 12 + Vector3.new(0, Config.Combat.UppercutLaunch, 0)) * targetRoot.AssemblyMass
-            elseif requestedMode == "Downslam" then
-                impulse = (direction * 10 + Vector3.new(0, -Config.Combat.DownslamForce, 0)) * targetRoot.AssemblyMass
-            else
-                local force = if comboIndex == Config.Combat.ComboCount
-                    then Config.Combat.FinisherKnockback
-                    else Config.Combat.Knockback
-                impulse = (direction * force + Vector3.new(0, force * 0.22, 0)) * targetRoot.AssemblyMass
-            end
-
-            targetRoot:ApplyImpulse(impulse)
-        end
-
-        CombatFeedback:FireAllClients("Hit", targetRoot.Position, comboIndex, requestedMode)
-    else
+    if not targetHumanoid or not targetRoot then
         CombatFeedback:FireClient(player, "Swing", nil, comboIndex, requestedMode)
+        return
     end
-end)
+
+    local damage = Config.Combat.DamagePerHit[comboIndex]
+    if requestedMode == "Uppercut" then
+        damage = Config.Combat.UppercutDamage
+    elseif requestedMode == "Downslam" then
+        damage = Config.Combat.DownslamDamage
+    end
+
+    targetHumanoid:TakeDamage(damage)
+
+    local attackerRoot = character and character:FindFirstChild("HumanoidRootPart")
+    if attackerRoot and attackerRoot:IsA("BasePart") then
+        local offset = targetRoot.Position - attackerRoot.Position
+        local direction = if offset.Magnitude > 0.01
+            then offset.Unit
+            else attackerRoot.CFrame.LookVector
+
+        local impulse: Vector3
+
+        if requestedMode == "Uppercut" then
+            impulse = (
+                direction * 12
+                + Vector3.new(0, Config.Combat.UppercutLaunch, 0)
+            ) * targetRoot.AssemblyMass
+        elseif requestedMode == "Downslam" then
+            impulse = (
+                direction * 10
+                + Vector3.new(0, -Config.Combat.DownslamForce, 0)
+            ) * targetRoot.AssemblyMass
+        else
+            local force = if comboIndex == Config.Combat.ComboCount
+                then Config.Combat.FinisherKnockback
+                else Config.Combat.Knockback
+
+            impulse = (
+                direction * force
+                + Vector3.new(0, force * 0.22, 0)
+            ) * targetRoot.AssemblyMass
+        end
+
+        targetRoot:ApplyImpulse(impulse)
+    end
+
+    CombatFeedback:FireAllClients("Hit", targetRoot.Position, comboIndex, requestedMode)
+end
+
+CombatRequest.OnServerEvent:Connect(onCombatRequest)
+
+local function onCharacterAdded(player: Player, character: Model)
+    local state = newCombatState()
+    combatState[player] = state
+
+    local humanoid = character:WaitForChild("Humanoid", 10)
+    if not humanoid or not humanoid:IsA("Humanoid") then return end
+
+    humanoid.WalkSpeed = Config.Movement.WalkSpeed
+    humanoid.StateChanged:Connect(function(_, newState)
+        if newState == Enum.HumanoidStateType.Jumping then
+            local currentState = combatState[player]
+            if currentState then
+                currentState.lastJumpAt = os.clock()
+            end
+        end
+    end)
+end
 
 local function onPlayerAdded(player: Player)
-    combatState[player] = {combo = 0, lastAttack = 0, lastCombo = 0}
-    player.CharacterAdded:Connect(function()
-        task.wait(0.1)
-        applyWalkSpeed(player, false)
-        combatState[player] = {combo = 0, lastAttack = 0, lastCombo = 0}
+    combatState[player] = newCombatState()
+    player.CharacterAdded:Connect(function(character)
+        onCharacterAdded(player, character)
     end)
+
+    if player.Character then
+        onCharacterAdded(player, player.Character)
+    end
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -187,4 +328,4 @@ Players.PlayerRemoving:Connect(function(player)
     combatState[player] = nil
 end)
 
-print("[CHAOS ARENA] Movement and combat systems initialized.")
+print("[CHAOS ARENA] Server-authoritative combat core initialized.")
