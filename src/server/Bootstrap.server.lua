@@ -286,15 +286,19 @@ local function onCombatRequest(
 
     local now = workspace:GetServerTimeNow()
 
-    -- Throttle every intent before inspecting its payload.
-    if now - state.lastRequestAt < 0.05 then
-        return
-    end
-    state.lastRequestAt = now
-
+    -- Validate and advance the request sequence before throttling. A throttled
+    -- but otherwise well-formed request must receive a rejection acknowledgement;
+    -- otherwise the client can keep a permanently pending prediction.
     if not isValidRequestId(requestId) or requestId <= state.lastRequestId then
         return
     end
+    state.lastRequestId = requestId
+
+    if now - state.lastRequestAt < 0.05 then
+        rejectRequest(player, state, requestId)
+        return
+    end
+    state.lastRequestAt = now
 
     -- A delayed packet from a previous life must never affect a fresh character.
     if typeof(requestedCharacter) ~= "Instance"
@@ -302,8 +306,6 @@ local function onCombatRequest(
         rejectRequest(player, state, requestId)
         return
     end
-
-    state.lastRequestId = requestId
 
     if requestedMode ~= "Normal" and requestedMode ~= "Uppercut" and requestedMode ~= "Downslam" then
         rejectRequest(player, state, requestId)
