@@ -16,6 +16,7 @@ local Config = require(Shared:WaitForChild("Config"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local CombatRequest = Remotes:WaitForChild("CombatRequest") :: RemoteEvent
 local CombatFeedback = Remotes:WaitForChild("CombatFeedback") :: RemoteEvent
+local AnimationController = require(script.Parent:WaitForChild("Modules"):WaitForChild("AnimationController"))
 
 local ACTION_NAME = "ChaosArenaAttack"
 local lastLocalAttack = 0
@@ -197,7 +198,18 @@ local function attackAction(
     end
 
     lastLocalAttack = now
-    CombatRequest:FireServer(chooseAttackMode(now))
+
+    local mode = chooseAttackMode(now)
+    local requestedCombo = if mode == "Normal" then localCombo + 1 else Config.Combat.ComboCount
+    local animationStarted = AnimationController.PlayAttack(requestedCombo, mode, function()
+        CombatRequest:FireServer(mode)
+    end)
+
+    -- Until animation IDs are published, keep the prototype playable with immediate input.
+    if not animationStarted then
+        CombatRequest:FireServer(mode)
+    end
+
     return Enum.ContextActionResult.Sink
 end
 
@@ -252,6 +264,7 @@ CombatFeedback.OnClientEvent:Connect(function(
 end)
 
 player.CharacterAdded:Connect(function()
+    AnimationController.StopAll()
     lastJumpAt = -math.huge
     lastLocalAttack = 0
     localCombo = 0
