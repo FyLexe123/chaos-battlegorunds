@@ -22,7 +22,7 @@ An original Roblox battlegrounds experience designed for immediate arena entry, 
   - Roblox's native health display remains enabled.
   - No custom health bar, combo popup, KO popup, or match-stat card.
 
-> The repository scripts have not yet been run in Roblox Studio. This is a code milestone, not a verified playable build. Ability-slot cooldowns, the UltimateCharge gameplay attribute, character roster integration, settings, emote playback, animation IDs, and mobile/desktop runtime layouts still require implementation and Studio testing.
+> The source has passed automated Luau/project checks and now builds a `SupremeBattlegrounds.rbxl` artifact in GitHub Actions. The place has not yet been opened or play-tested in Roblox Studio, so this is not yet a verified playable build. Ability-slot cooldowns, the UltimateCharge gameplay attribute, character roster integration, settings, emote playback, animation IDs, and mobile/desktop runtime layouts still require implementation and Studio testing.
 
 ## Player experience decisions
 
@@ -61,6 +61,7 @@ Supreme Battlegrounds uses familiar battlegrounds genre conventions while keepin
 - [Studio test checklist](docs/STUDIO_TEST_CHECKLIST.md)
 - [Animation asset guide](docs/ANIMATION_ASSET_GUIDE.md)
 - [Technical audit and debugging record](docs/TECHNICAL_AUDIT.md)
+- [Build and open the Roblox Studio place](docs/BUILD_AND_OPEN.md)
 
 ## Development
 
