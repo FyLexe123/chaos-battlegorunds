@@ -272,7 +272,12 @@ local function isValidRequestId(requestId: any): boolean
         and requestId <= 2147483647
 end
 
-local function onCombatRequest(player: Player, requestedMode: any, requestId: any)
+local function onCombatRequest(
+    player: Player,
+    requestedMode: any,
+    requestId: any,
+    requestedCharacter: any
+)
     local state = combatState[player]
     if not state then
         state = newCombatState()
@@ -290,6 +295,14 @@ local function onCombatRequest(player: Player, requestedMode: any, requestId: an
     if not isValidRequestId(requestId) or requestId <= state.lastRequestId then
         return
     end
+
+    -- A delayed packet from a previous life must never affect a fresh character.
+    if typeof(requestedCharacter) ~= "Instance"
+        or requestedCharacter ~= player.Character then
+        rejectRequest(player, state, requestId)
+        return
+    end
+
     state.lastRequestId = requestId
 
     if requestedMode ~= "Normal" and requestedMode ~= "Uppercut" and requestedMode ~= "Downslam" then
@@ -387,13 +400,18 @@ local function onCombatRequest(player: Player, requestedMode: any, requestId: an
     sendState(player, state, "Accepted", requestId)
 end
 
-local function onCombatHitRequest(player: Player, requestId: any)
+local function onCombatHitRequest(player: Player, requestId: any, requestedCharacter: any)
     if not isValidRequestId(requestId) then return end
 
     local state = combatState[player]
     local playerPending = pendingAttacks[player]
     local pending = playerPending and playerPending[requestId]
     if not state or not pending then return end
+    if typeof(requestedCharacter) ~= "Instance"
+        or requestedCharacter ~= pending.character
+        or requestedCharacter ~= player.Character then
+        return
+    end
 
     local now = workspace:GetServerTimeNow()
     local elapsed = now - pending.acceptedAt
