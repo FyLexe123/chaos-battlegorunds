@@ -11,6 +11,10 @@ local Config = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Co
 local AnimationController = {}
 
 local tracks: {[string]: AnimationTrack} = {}
+local activeMarkers: {[AnimationTrack]: RBXScriptConnection} = {}
+local activeEnded: {[AnimationTrack]: RBXScriptConnection} = {}
+local playTokens: {[AnimationTrack]: number} = {}
+local nextPlayToken = 0
 local loadedCharacter: Model? = nil
 
 local function normalizeAnimationId(value: string): string?
@@ -30,8 +34,29 @@ local function normalizeAnimationId(value: string): string?
     return nil
 end
 
+local function disconnectTrackSignals(track: AnimationTrack)
+    local marker = activeMarkers[track]
+    if marker then
+        marker:Disconnect()
+        activeMarkers[track] = nil
+    end
+
+    local ended = activeEnded[track]
+    if ended then
+        ended:Disconnect()
+        activeEnded[track] = nil
+    end
+end
+
 local function loadCharacter(character: Model)
+    for _, track in pairs(tracks) do
+        disconnectTrackSignals(track)
+        if track.IsPlaying then
+            track:Stop(0)
+        end
+    end
     table.clear(tracks)
+    table.clear(playTokens)
     loadedCharacter = character
 
     local humanoid = character:WaitForChild("Humanoid", 10)
@@ -91,39 +116,45 @@ function AnimationController.PlayAttack(
         return false
     end
 
-    if track.IsPlaying then
-        track:Stop(0.035)
+    -- One attack animation owns the action layer at a time. Disconnect the old
+    -- marker before stopping tracks so an interrupted move cannot fire a stale hit.
+    for _, activeTrack in pairs(tracks) do
+        if activeTrack.IsPlaying then
+            disconnectTrackSignals(activeTrack)
+            activeTrack:Stop(0.035)
+        end
     end
 
+    disconnectTrackSignals(track)
+    nextPlayToken += 1
+    local token = nextPlayToken
+    playTokens[track] = token
+
     local hitSent = false
-    local markerConnection: RBXScriptConnection? = nil
-    local endedConnection: RBXScriptConnection? = nil
 
     local function fireHitOnce()
-        if hitSent then return end
+        if hitSent or playTokens[track] ~= token then return end
         hitSent = true
 
-        if markerConnection then
-            markerConnection:Disconnect()
-            markerConnection = nil
+        local marker = activeMarkers[track]
+        if marker then
+            marker:Disconnect()
+            activeMarkers[track] = nil
         end
 
         onHitMarker()
     end
 
-    markerConnection = track:GetMarkerReachedSignal(Config.Animations.HitMarker):Connect(fireHitOnce)
-    endedConnection = track.Ended:Connect(function()
+    activeMarkers[track] = track:GetMarkerReachedSignal(Config.Animations.HitMarker):Connect(fireHitOnce)
+    activeEnded[track] = track.Ended:Connect(function()
+        if playTokens[track] ~= token then return end
+
         if not hitSent then
             warn("[CHAOS ARENA] Animation " .. animationName .. " ended without its Hit marker.")
         end
-        if markerConnection then
-            markerConnection:Disconnect()
-            markerConnection = nil
-        end
-        if endedConnection then
-            endedConnection:Disconnect()
-            endedConnection = nil
-        end
+
+        disconnectTrackSignals(track)
+        playTokens[track] = nil
     end)
 
     track:Play(0.06, 1, 1)
@@ -132,6 +163,8 @@ end
 
 function AnimationController.StopAll()
     for _, track in pairs(tracks) do
+        disconnectTrackSignals(track)
+        playTokens[track] = nil
         if track.IsPlaying then
             track:Stop(0.08)
         end
