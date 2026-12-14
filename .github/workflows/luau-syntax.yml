@@ -1,0 +1,38 @@
+name: Luau syntax checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  syntax:
+    name: Compile Luau and validate project JSON
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download official Luau tools
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/luau-lang/luau/releases/download/0.750/luau-ubuntu.zip \
+            --output /tmp/luau.zip
+          mkdir -p /tmp/luau
+          unzip -q /tmp/luau.zip -d /tmp/luau
+          chmod +x /tmp/luau/luau-compile
+
+      - name: Compile all Luau source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' source_file; do
+            echo "Checking $source_file"
+            /tmp/luau/luau-compile "$source_file" > /dev/null
+          done < <(find src -type f -name '*.lua' -print0)
+
+      - name: Validate Rojo project JSON
+        run: python -m json.tool default.project.json > /dev/null
