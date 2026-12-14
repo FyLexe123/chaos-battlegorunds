@@ -594,3 +594,11 @@ A first defensive movement layer has been added:
 - On touch devices, panel widths and text size are reduced.
 - UI values are display-only; the server owns all combat and stat changes.
 - The final HUD still needs a visual review on phone aspect ratios and safe-area layouts.
+
+
+## 28. Input timing and guard polish
+
+- Uppercut intent dispatch uses a small configurable delay after the local jump input to give the server time to observe the character's Jumping state before validating the immediate finisher.
+- The server rechecks that the attacker is still airborne at the actual hit-marker request, not only when the attack intent was first accepted.
+- The hit-marker resolution is cancelled if the attacker has entered block state before contact.
+- The HUD hides Roblox's default health core UI so the custom health bar is the single health display.
