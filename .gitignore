@@ -1,0 +1,19 @@
+# Roblox Studio place and model exports
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+
+# Rojo / build outputs
+*.project.json.tmp
+.rojo/
+build/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node tooling if introduced later
+node_modules/
