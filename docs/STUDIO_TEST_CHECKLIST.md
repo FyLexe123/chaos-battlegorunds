@@ -1,0 +1,103 @@
+# CHAOS ARENA — Roblox Studio Test Checklist
+
+This checklist is for the first real runtime verification. Passing a code review or seeing files on GitHub does not count as a passing Studio test.
+
+## Before starting
+
+- [ ] Open the Rojo project in Roblox Studio.
+- [ ] Confirm ReplicatedStorage/Shared/Config exists.
+- [ ] Confirm ReplicatedStorage/Remotes exists.
+- [ ] Confirm ServerScriptService/Server/Bootstrap.server.lua runs without output errors.
+- [ ] Confirm StarterPlayer/StarterPlayerScripts/Client/Combat.client.lua runs without output errors.
+- [ ] Confirm a character spawns and its default WalkSpeed is 16.
+- [ ] Confirm sprint changes server WalkSpeed to 24 and returns it to 16 when released.
+
+## Combat sequence tests
+
+Run each test with a reset character and a training target placed in front of the player.
+
+### Normal combo
+
+- [ ] M1 #1 is accepted and server combo state becomes 1.
+- [ ] M1 #2 is accepted and server combo state becomes 2.
+- [ ] M1 #3 is accepted and server combo state becomes 3.
+- [ ] M1 #4 while grounded is accepted as the normal finisher and resets combo state to 0.
+- [ ] Waiting longer than ComboResetTime resets the next attack to M1 #1.
+- [ ] Attacking faster than AttackCooldown does not create extra hits.
+
+### Uppercut
+
+- [ ] Complete three M1 inputs.
+- [ ] Jump after the third M1.
+- [ ] Press M1 immediately after the jump input.
+- [ ] Confirm the server accepts Uppercut only while the character is airborne and within the configured window.
+- [ ] Confirm the target receives the configured upward impulse.
+- [ ] Confirm the combo resets to 0.
+
+### Downslam
+
+- [ ] Complete three M1 inputs.
+- [ ] Jump after the third M1.
+- [ ] Wait until the Uppercut input window has passed while still airborne.
+- [ ] Press M1 before DownslamInputWindow expires.
+- [ ] Confirm the server accepts Downslam and applies the downward finisher impulse.
+- [ ] Confirm the combo resets to 0.
+
+### Rejection cases
+
+- [ ] Uppercut on the ground is rejected.
+- [ ] Downslam on the ground is rejected.
+- [ ] A special finisher before three M1 inputs is rejected.
+- [ ] Jumping before the third M1 does not unlock a finisher for that combo.
+- [ ] A finisher request after the allowed timing window is rejected.
+- [ ] A dead or missing character cannot attack.
+- [ ] Malformed remote arguments do not produce errors or gameplay effects.
+
+## Target selection tests
+
+- [ ] A target inside range and in front can be selected.
+- [ ] A target behind the attacker is not selected.
+- [ ] A target outside maximum range is not selected.
+- [ ] A solid wall between attacker and target blocks the hit.
+- [ ] When two targets overlap the hitbox, selection is stable and favours the best score.
+- [ ] A single attack cannot damage the same target multiple times.
+
+## Multiplayer tests
+
+Use Studio's server-and-clients test mode with at least two clients.
+
+- [ ] Every client sees the same confirmed hit effect.
+- [ ] Only the attacking player receives their combo-state acknowledgement.
+- [ ] Each player's combo state remains independent.
+- [ ] A player's respawn resets their combo and jump timing.
+- [ ] One player's finisher does not alter another player's combo state.
+- [ ] Latency does not cause routine Uppercut/Downslam rejection.
+
+## Mobile tests
+
+- [ ] The ATTACK touch button appears and can be tapped repeatedly.
+- [ ] Default jump input remains usable.
+- [ ] Jump + attack reliably selects Uppercut.
+- [ ] Jump, brief airborne pause, then attack reliably selects Downslam.
+- [ ] Attack and jump buttons do not overlap important movement controls.
+- [ ] The interface remains usable in supported screen aspect ratios.
+
+## Performance and regression
+
+- [ ] Test at low graphics quality.
+- [ ] Check client frame rate during repeated hits.
+- [ ] Check server performance with several players.
+- [ ] Confirm temporary impact parts are cleaned up.
+- [ ] Respawn repeatedly and confirm no duplicate input connections are created.
+- [ ] Check the Output window for script errors and warnings.
+
+## Known limitations before these tests
+
+- Combat hit detection is still an instant server query, not an animation-marker-driven active window.
+- There are no published animation assets wired into the client.
+- Current hit feedback is a simple placeholder orb, not final VFX.
+- No training dummy or finished arena has been authored yet.
+- Knockback values and timing windows are provisional.
+- Mobile layout needs visual review on a real touchscreen device.
+
+Do not mark Prototype 0.2 as playable until the critical combat, multiplayer, and mobile tests pass in Studio.
