@@ -39,3 +39,27 @@ jobs:
 
       - name: Validate Rojo mappings and RemoteEvent contracts
         run: python tools/validate_project.py
+
+      - name: Build Roblox place with pinned Rojo
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/rojo-rbx/rojo/releases/download/v7.7.1/rojo-7.7.1-linux-x86_64.zip \
+            --output /tmp/rojo.zip
+          echo "00feb4fa0829a1dd72b49df2639da519a352bfe13cadcd83969e2ba2bb5693c4  /tmp/rojo.zip" | sha256sum --check -
+          mkdir -p /tmp/rojo
+          unzip -q /tmp/rojo.zip -d /tmp/rojo
+          install -m 0755 /tmp/rojo/rojo /usr/local/bin/rojo
+          rojo --version
+          mkdir -p build
+          rojo build default.project.json -o build/SupremeBattlegrounds.rbxl
+          test -s build/SupremeBattlegrounds.rbxl
+
+      - name: Upload Roblox Studio place artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SupremeBattlegrounds-Roblox-Place
+          path: build/SupremeBattlegrounds.rbxl
+          if-no-files-found: error
+          retention-days: 30
