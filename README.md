@@ -1,34 +1,47 @@
 # CHAOS ARENA
 
-An original, mobile-first Roblox battlegrounds project built around responsive movement, readable combat, expressive characters, and high-impact but performance-conscious presentation.
+An original, mobile-first Roblox battlegrounds project focused on responsive movement, readable combat, expressive characters, and high-impact but performance-conscious presentation.
 
 ## Current prototype
 
-**Prototype 0.1 — First Impact**
+**Prototype 0.2 — Combat Core Hardening**
 
 - Rojo project structure.
 - Sprint input and camera FOV feedback.
 - Four-hit M1 input sequence.
-- Initial Uppercut / Downslam input selection after three M1 hits.
-- Server-side first-pass damage and knockback validation.
-- Basic client hit feedback.
+- Uppercut and Downslam request modes after the first three M1 inputs.
+- Server-owned combo state with client acknowledgements.
+- Server-observed jump timing and chronology checks for aerial finishers.
+- Server-side attack cooldown and request throttling.
+- Target selection validated by range, facing, line of sight, and stable scoring.
+- Basic hit feedback and knockback.
 
-> The scripts are in the repository, but the project has not yet been playtested in Roblox Studio. Do not treat the current prototype as runtime-verified.
+> The repository scripts have not yet been run in Roblox Studio. This is a code milestone, not a verified playable build. Animation assets and marker-driven hit windows are still pending.
+
+## Combat controls
+
+- **Normal M1:** Punch → Kick → Punch → Punch.
+- **Uppercut:** Three M1 inputs → jump → attack immediately.
+- **Downslam:** Three M1 inputs → jump → wait briefly while airborne → attack.
+- If neither aerial finisher is selected, the fourth M1 remains the normal finisher.
+
+Timing values are initial tuning values and must be adjusted through real playtests.
 
 ## Design direction
 
-CHAOS ARENA will use original characters, abilities, animations, maps, VFX, and sound. The goal is a clear and responsive battlegrounds experience that works on phones as well as keyboard/mouse and controller.
+CHAOS ARENA will use original characters, abilities, animations, maps, visual effects, and sound. The target is a clear and responsive battlegrounds experience that works on phones as well as keyboard/mouse and controller.
 
 ## Project layout
 
-- `src/shared` — shared configuration and modules.
-- `src/server` — server-owned gameplay and validation.
-- `src/client` — input, camera, UI, animation presentation, and local effects.
-- `docs` — design specifications, technical audit, and build roadmap.
+- src/shared — shared configuration and modules.
+- src/server — server-owned gameplay and validation.
+- src/client — input, camera, UI, animation presentation, and local effects.
+- docs — design specifications, technical audit, and build roadmap.
 
-## Master plan
+## Documentation
 
-See [docs/MASTER_GAME_PLAN.md](docs/MASTER_GAME_PLAN.md) for the full game scope, combat specification, systems checklist, current audit, and phased roadmap.
+- [Master game design and technical plan](docs/MASTER_GAME_PLAN.md)
+- [Studio test checklist](docs/STUDIO_TEST_CHECKLIST.md)
 
 ## Development
 
