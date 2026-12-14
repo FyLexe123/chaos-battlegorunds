@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -68,7 +69,7 @@ local brand = Instance.new("Frame")
 brand.Name = "Brand"
 brand.AnchorPoint = Vector2.new(0, 0)
 brand.Position = UDim2.fromScale(0.025, 0.035)
-brand.Size = UDim2.fromOffset(170, 44)
+brand.Size = UDim2.fromOffset(if UserInputService.TouchEnabled then 145 else 170, 44)
 brand.BackgroundColor3 = COLORS.Panel
 brand.BackgroundTransparency = 0.12
 brand.Parent = gui
@@ -90,7 +91,7 @@ local statsCard = Instance.new("Frame")
 statsCard.Name = "MatchStats"
 statsCard.AnchorPoint = Vector2.new(1, 0)
 statsCard.Position = UDim2.fromScale(0.975, 0.035)
-statsCard.Size = UDim2.fromOffset(150, 66)
+statsCard.Size = UDim2.fromOffset(if UserInputService.TouchEnabled then 145 else 150, 66)
 statsCard.BackgroundColor3 = COLORS.Panel
 statsCard.BackgroundTransparency = 0.12
 statsCard.Parent = gui
@@ -102,14 +103,23 @@ statsTitle.Position = UDim2.fromOffset(12, 6)
 statsTitle.Size = UDim2.new(1, -20, 0, 14)
 statsTitle.Text = "MATCH RECORD"
 
-local statsValue = makeText(statsCard, "StatsValue", 15, COLORS.Text, Enum.Font.GothamBold, Enum.TextXAlignment.Left)
+local statsValue = makeText(statsCard, "StatsValue", if UserInputService.TouchEnabled then 12 else 15, COLORS.Text, Enum.Font.GothamBold, Enum.TextXAlignment.Left)
 statsValue.Position = UDim2.fromOffset(12, 23)
 statsValue.Size = UDim2.new(1, -20, 0, 24)
 statsValue.Text = "KO 0   D 0   ST 0"
 
+local boundLeaderstats: Instance? = nil
+local statsConnections: {RBXScriptConnection} = {}
+
 local function bindStats()
     local leaderstats = player:FindFirstChild("leaderstats")
-    if not leaderstats then return end
+    if not leaderstats or leaderstats == boundLeaderstats then return end
+
+    for _, connection in ipairs(statsConnections) do
+        connection:Disconnect()
+    end
+    table.clear(statsConnections)
+    boundLeaderstats = leaderstats
 
     local ko = leaderstats:FindFirstChild("KOs")
     local deaths = leaderstats:FindFirstChild("Deaths")
@@ -122,9 +132,9 @@ local function bindStats()
         statsValue.Text = string.format("KO %d   D %d   ST %d", koValue, deathValue, streakValue)
     end
 
-    if ko and ko:IsA("IntValue") then ko.Changed:Connect(refresh) end
-    if deaths and deaths:IsA("IntValue") then deaths.Changed:Connect(refresh) end
-    if streak and streak:IsA("IntValue") then streak.Changed:Connect(refresh) end
+    if ko and ko:IsA("IntValue") then table.insert(statsConnections, ko.Changed:Connect(refresh)) end
+    if deaths and deaths:IsA("IntValue") then table.insert(statsConnections, deaths.Changed:Connect(refresh)) end
+    if streak and streak:IsA("IntValue") then table.insert(statsConnections, streak.Changed:Connect(refresh)) end
     refresh()
 end
 
@@ -138,9 +148,9 @@ task.defer(bindStats)
 -- Health card.
 local healthCard = Instance.new("Frame")
 healthCard.Name = "Health"
-healthCard.AnchorPoint = Vector2.new(0, 1)
-healthCard.Position = UDim2.new(0.025, 0, 0.965, 0)
-healthCard.Size = UDim2.fromOffset(250, 60)
+healthCard.AnchorPoint = Vector2.new(0, 0)
+healthCard.Position = UDim2.new(0.025, 0, 0.105, 0)
+healthCard.Size = UDim2.fromOffset(if UserInputService.TouchEnabled then 205 else 250, 60)
 healthCard.BackgroundColor3 = COLORS.Panel
 healthCard.BackgroundTransparency = 0.08
 healthCard.Parent = gui
@@ -213,14 +223,14 @@ end
 -- Combo feedback is concise and does not cover the centre of the screen.
 local comboLabel = makeText(gui, "ComboFeedback", 13, COLORS.Gold, Enum.Font.GothamBlack, Enum.TextXAlignment.Left)
 comboLabel.AnchorPoint = Vector2.new(0, 1)
-comboLabel.Position = UDim2.new(0.025, 0, 0.89, 0)
+comboLabel.Position = UDim2.new(0.025, 0, 0.19, 0)
 comboLabel.Size = UDim2.fromOffset(180, 25)
 comboLabel.Text = ""
 comboLabel.Visible = false
 
 local blockLabel = makeText(gui, "BlockStatus", 11, COLORS.Accent, Enum.Font.GothamBold, Enum.TextXAlignment.Left)
 blockLabel.AnchorPoint = Vector2.new(0, 1)
-blockLabel.Position = UDim2.new(0.025, 0, 0.925, 0)
+blockLabel.Position = UDim2.new(0.025, 0, 0.225, 0)
 blockLabel.Size = UDim2.fromOffset(180, 18)
 blockLabel.Text = ""
 blockLabel.Visible = false
