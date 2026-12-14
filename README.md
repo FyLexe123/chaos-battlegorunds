@@ -1,46 +1,51 @@
-# CHAOS ARENA
+# SUPREME BATTLEGROUNDS
 
-An original, mobile-first Roblox battlegrounds project focused on responsive movement, readable combat, expressive characters, and high-impact but performance-conscious presentation.
+An original Roblox battlegrounds experience designed for immediate arena entry, readable combat, expressive characters, and a high-quality PC/mobile experience.
 
 ## Current prototype
 
-**Prototype 0.3 — First Combat Loop**
+**Prototype 0.4 — Combat foundation + first HUD pass**
 
 - Rojo project structure.
 - Sprint input and camera FOV feedback.
 - Four-hit M1 input sequence.
 - Uppercut and Downslam request modes after the first three M1 inputs.
-- Two-phase attacks: server-validated combo intent followed by a separate, animation-timed hit request.
-- Server-owned combo state with sequence-numbered client acknowledgements.
-- Server-observed jump timing and chronology checks for aerial finishers.
-- Server-side attack cooldown and request throttling.
-- Requests bound to the originating character so delayed packets from a previous life are rejected.
-- Target selection validated by range, facing, line of sight, and stable scoring.
-- Lightweight hit effects with finisher-specific visual language.
-- Small camera feedback for the attacker and target.
-- Hold-to-block input with server-side frontal damage and knockback reduction.
-- Directional dash with a server-enforced cooldown, broadcast dash trail, and mobile button.
+- Server-validated combat requests and hit timing.
+- Hold-to-block input and directional damage reduction.
+- Directional dash with a server-enforced cooldown.
 - Session-only KO, Death, and Streak leaderstats.
-- Studio-only greybox arena with a health-labeled, automatically respawning training dummy.
-- Responsive health / combo / block / match-stat HUD.
-- Compact responsive HUD with health, combo status, block status, and match stats.
-- Studio-only greybox arena with a basic training dummy.
-- Animation loader scaffold for M1_1–M1_4, Uppercut, and Downslam; published IDs are still blank.
+- Studio-only greybox arena and training dummy.
+- Responsive combat HUD foundation:
+  - Three quick controls at the upper-right: Character, Settings, Emotes.
+  - Four ability slots at the lower-right.
+  - Ultimate charge meter directly above the ability slots.
+  - Roblox's native health display remains enabled.
+  - No custom health bar, combo popup, KO popup, or match-stat card.
 
-> The repository scripts have not yet been run in Roblox Studio. This is a code milestone, not a verified playable build. Animation IDs are blank until assets are authored and published; actual animation-marker timing, mobile layout, and physics values remain untested.
+> The repository scripts have not yet been run in Roblox Studio. This is a code milestone, not a verified playable build. Ability-slot cooldowns, the UltimateCharge gameplay attribute, character roster integration, settings, emote playback, animation IDs, and mobile/desktop runtime layouts still require implementation and Studio testing.
+
+## Player experience decisions
+
+- Players spawn directly into the arena; there is no main menu.
+- Players spawn as their last-used character.
+- Character, Settings, and Emotes are opened from compact upper-right controls.
+- The central combat view stays clear.
+- PC and mobile share the same gameplay and HUD hierarchy, with platform-aware sizing.
 
 ## Combat controls
 
 - **Normal M1:** Punch → Kick → Punch → Punch.
 - **Uppercut:** Three M1 inputs → jump → attack immediately.
-- **Downslam:** Three M1 inputs → jump → wait briefly while airborne → attack.
-- If neither aerial finisher is selected, the fourth M1 remains the normal finisher.
+- **Downslam:** Three M1 inputs → jump, wait briefly while airborne → attack.
+- **Block:** F / controller L2 / mobile block control.
+- **Dash:** Q / controller B / mobile dash control.
+- **Sprint:** Left Shift / controller L3 / mobile sprint control.
 
 Timing values are initial tuning values and must be adjusted through real playtests.
 
 ## Design direction
 
-CHAOS ARENA will use original characters, abilities, animations, maps, visual effects, and sound. The target is a clear and responsive battlegrounds experience that works on phones as well as keyboard/mouse and controller.
+Supreme Battlegrounds uses familiar battlegrounds genre conventions while keeping its characters, abilities, animations, effects, arenas, audio, and UI presentation original. The target is a top-quality experience on both PC and mobile; neither platform should feel like a cut-down version.
 
 ## Project layout
 
@@ -48,20 +53,10 @@ CHAOS ARENA will use original characters, abilities, animations, maps, visual ef
 - src/server — server-owned gameplay and validation.
 - src/client — input, camera, UI, animation presentation, and local effects.
 - docs — design specifications, technical audit, and build roadmap.
-- src/server/Services — server-side stat and gameplay services.
-
-## Current controls
-
-- **M1:** Mouse 1 / controller R2 / generated mobile ATTACK button.
-- **Jump:** default Roblox jump input.
-- **Uppercut:** after 3 M1s, jump and attack immediately.
-- **Downslam:** after 3 M1s, jump, wait briefly while airborne, then attack.
-- **Block:** F / controller L2 / generated mobile BLOCK hold button.
-- **Dash:** Q / controller B / generated mobile DASH button.
-- **Sprint:** Left Shift / controller L3 / generated mobile SPRINT hold button.
 
 ## Documentation
 
+- [HUD specification](docs/SUPREME_BATTLEGROUNDS_UI_SPEC.md)
 - [Master game design and technical plan](docs/MASTER_GAME_PLAN.md)
 - [Studio test checklist](docs/STUDIO_TEST_CHECKLIST.md)
 - [Animation asset guide](docs/ANIMATION_ASSET_GUIDE.md)
