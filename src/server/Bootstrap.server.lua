@@ -410,7 +410,14 @@ local function onCombatHitRequest(player: Player, requestId: any)
     if not character or character ~= pending.character then return end
 
     local ownHumanoid = character:FindFirstChildOfClass("Humanoid")
-    if not ownHumanoid or ownHumanoid.Health <= 0 then return end
+    if not ownHumanoid or ownHumanoid.Health <= 0 or state.isBlocking then
+        return
+    end
+
+    if (pending.mode == "Uppercut" or pending.mode == "Downslam")
+        and not isAirborne(ownHumanoid) then
+        return
+    end
 
     local targetHumanoid, targetRoot = findTarget(player)
     if not targetHumanoid or not targetRoot then
