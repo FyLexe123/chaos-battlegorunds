@@ -545,3 +545,20 @@ A Studio-only test world has been added at src/server/World/StudioTestWorld.lua.
 - This greybox is test infrastructure only. The production arena still needs original environmental art and a visual pass based on the user's supplied references.
 
 The Bootstrap server script loads this module only in Studio.
+
+
+## 25. Two-phase attack intent and hit resolution
+
+Combat now uses two separate remotes:
+
+1. CombatRequest — sent immediately when the player presses attack. The server validates combo order, cooldown, character state, and aerial finisher timing, then reserves one pending attack.
+2. CombatHitRequest — sent at the animation Hit marker, or after a short prototype fallback when no animation asset is configured. The server consumes the pending attack once, revalidates the character, and performs target selection and damage.
+
+Additional protections:
+- Each input carries a monotonically increasing request ID.
+- Server acknowledgements reconcile the locally predicted combo without allowing an older acknowledgement to overwrite a newer input.
+- Pending hits are one-use and expire if no hit request arrives.
+- Respawn resets pending server attacks while the client keeps request IDs monotonic, avoiding stale-response collisions.
+- The Downslam effect position is resolved with a downward world ray that skips character models, so the burst can appear on the ground beneath the target.
+
+This design keeps combo ordering tied to input order while allowing the contact moment to follow animation timing.
