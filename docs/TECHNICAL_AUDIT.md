@@ -92,3 +92,14 @@ The project validator now checks for the early-hit queue, lifecycle idempotency 
 - Latest artifact: SupremeBattlegrounds-Roblox-Place, ID 16808353750, 24,170 bytes; SHA-256: 068d531ee2659590b41fed928bd6dcda10dba60cff39ae06cd59ba2f2d1a5872.
 - A first regression-validator attempt failed because its test referenced an undefined Python variable. That was a validator defect, not a Luau failure; the variable reference was corrected and the final complete workflow passed.
 - A later documentation-synchronized run [49394057127](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49394057127) also completed successfully on the updated main branch. The generated .rbxl is still not confirmed openable / playable by Roblox Studio in this environment.
+
+
+## Round 6 — Roster selection, R6, and counter telegraph correction — 2026-12-14
+
+- Corrected the design model: The Ordinary is a selectable roster character, not a fixed avatar for all players. Each player chooses and spawns their own character independently.
+- Established R6 as the hard rig standard for all characters, NPCs, animation assets, combat, abilities, Ultimates, and emotes.
+- Added a mandatory opponent-readable counter tell and active cue to Not Now. The cue must be replicated / visible to nearby opponents and match the server's active counter window.
+- Added acceptance requirements for two players choosing different characters, R6 respawn persistence, opponent-side counter readability, and mobile visibility.
+
+### Technical caveat
+The current source has not yet implemented a character-selection service or a guaranteed R6 spawn pipeline. Roblox experience Avatar Type must be set to R6 in Studio / experience settings and verified at runtime. The Rojo build and Luau compile do not establish this. The current prototype should be audited for R15 assumptions before production animation work.
