@@ -691,16 +691,17 @@ A fourth Ultimate ability slot is required by the four-choice interface, but its
 
 ### Current phase
 
-The project is between **combat-foundation prototype** and **first-character production**. The next work should be design-led and then implemented in small, testable slices:
+The project has completed its first-character design draft and source-level prototype debugging pass. It is now moving from **combat-foundation prototype** into **server-authoritative ability implementation**, one move at a time:
 
-1. Reconcile the HUD prototype with the accepted minimal HUD decisions in Section 30.
-2. Complete The Ordinary's character sheet and normal-mode moveset.
-3. Design all four normal signature abilities, including distinct purpose, hit-confirm, counterplay, animation, VFX, SFX, cooldown, and server validation.
-4. Fully design the four Ultimate ability concepts. Three hit-confirm concepts are established in Section 31; the fourth remains open.
-5. Specify Ultimate activation separately from the four Ultimate attack / finisher animations.
-6. Implement and test the first complete character, including server-authoritative direct-hit and per-move area-hit handling.
-7. Build and art-direct the production arena, then perform multi-client Studio and touch-device tests.
-8. Only after the first character is cohesive and stable, complete the second character and its Early Access Gamepass integration.
+1. Build the reusable ability state / cooldown / request-validation framework without disturbing the existing M1, block, dash, and sprint paths.
+2. Implement **Passing By** as the first complete ability slice: tell, steerable rush, swept contact validation, hit confirmation, whiff recovery, block / evade response, and debug hitbox view.
+3. Add the projectile validation path for **Loose Change**, including PC / controller / mobile aim input and miss handling.
+4. Add the counter state and eligibility rules for **Not Now**.
+5. Add the ground-plane area query, vertical tolerance, hit-once ledger, and splash falloff for **Just a Step**.
+6. Extend the animation marker contract and build the animation storyboards for the normal and Ultimate moves.
+7. Integrate cooldown UI and the selected-character data only after the abilities have server-side acceptance tests.
+8. Build / art-direct the production arena and run multi-client Studio and touch-device tests.
+9. Only after The Ordinary passes its acceptance gates, complete the second character and its Early Access Gamepass integration.
 
 ### Explicitly not complete
 
@@ -796,13 +797,13 @@ Before implementation, every move must document:
 
 The project remains between the combat-foundation prototype and first-character production. The next work is design-led, not a new roster expansion:
 
-1. Complete The Ordinary's character sheet and combat identity.
-2. Design its four normal abilities using the mandatory per-move sheet; ensure the four gameplay verbs are meaningfully different.
-3. Finalise the fourth Ultimate catch concept and the failure / consumption rules for all four Ultimate options.
-4. Create animation storyboards and marker timelines before publishing animation assets.
-5. Implement a reusable server-authoritative ability service with the required hit-shape modules and per-target hit tracking.
-6. Validate one complete ability at a time with a training dummy, then two real clients, then touch controls.
-7. Only after The Ordinary passes the acceptance gates, start the second character and Gamepass work.
+1. Treat docs/CHARACTER_01_THE_ORDINARY.md as the proposed v1 design baseline; do not silently change its identity or move verbs during implementation.
+2. Finalise the still-open Ultimate fourth catch choice and failure / consumption rules before Ultimate code begins.
+3. Implement the reusable server-authoritative ability service.
+4. Complete Passing By as the first end-to-end ability with Studio debug geometry and hit / miss / block / evade acceptance tests.
+5. Implement Loose Change, Not Now, and Just a Step as separate, testable slices.
+6. Extend animation markers and author original animation assets after the hit timing contract is stable.
+7. Test the complete character with a training dummy, two Studio clients, mobile touch, and low graphics before starting the second character.
 
 
 
@@ -832,7 +833,7 @@ Names and tunable values remain draft labels until animation, balance, and Studi
 - Test each ability independently before connecting the full kit.
 
 ### Current phase update
-The Ordinary's design v1 sheet exists. The first source-level debugging pass is complete and its CI checks pass. The next implementation gate is to build the reusable, server-authoritative ability framework and implement one move at a time. Do not claim the character is playable until animation assets, move logic, and Studio multiplayer / mobile acceptance tests pass.
+The Ordinary's design v1 sheet exists. The first source-level debugging pass is complete and its CI checks pass. The next implementation gate is to build the reusable, server-authoritative ability framework and implement Passing By as the first end-to-end move. Do not claim the character is playable until animation assets, move logic, and Studio multiplayer / mobile acceptance tests pass.
 
 
 ## 37. First source-level debugging pass — 2026-12-14
