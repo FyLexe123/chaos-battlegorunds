@@ -101,7 +101,7 @@ local function createImpactEffect(position: Vector3, combo: number, mode: string
             })
         end
     elseif mode == "Downslam" then
-        local groundPosition = position + Vector3.new(0, -2.1, 0)
+        local groundPosition = position + Vector3.new(0, 0.04, 0)
         for index = 0, 3 do
             local angle = math.rad(index * 45)
             local spoke = newEffectPart(
