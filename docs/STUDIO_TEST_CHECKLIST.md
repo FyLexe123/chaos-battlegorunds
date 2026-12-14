@@ -99,6 +99,19 @@ Use Studio's server-and-clients test mode with at least two clients.
 - [ ] Attack and jump buttons do not overlap important movement controls.
 - [ ] The interface remains usable in supported screen aspect ratios.
 
+## Block and dash tests
+
+- [ ] F / controller L2 / mobile BLOCK holds the server block state while pressed.
+- [ ] Releasing BLOCK clears the server block state.
+- [ ] A player cannot send attacks while blocking.
+- [ ] A frontal block reduces incoming damage and knockback.
+- [ ] An attack from behind is not reduced by frontal block.
+- [ ] Q / controller B / mobile DASH triggers a short directional burst.
+- [ ] DASH follows the movement direction, or character facing when stationary.
+- [ ] DASH cooldown is enforced by the server.
+- [ ] DASH cannot be started while blocking.
+- [ ] Respawn clears block state and dash cooldown state.
+
 ## Animation and impact presentation
 
 - [ ] Confirm each configured attack animation loads on the correct rig.
