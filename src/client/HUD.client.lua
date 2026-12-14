@@ -61,7 +61,7 @@ gui.Name = "ChaosArenaHUD"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = false
 gui.DisplayOrder = 20
-gui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.Parent = playerGui
 
 -- Brand tag.
@@ -223,14 +223,14 @@ end
 -- Combo feedback is concise and does not cover the centre of the screen.
 local comboLabel = makeText(gui, "ComboFeedback", 13, COLORS.Gold, Enum.Font.GothamBlack, Enum.TextXAlignment.Left)
 comboLabel.AnchorPoint = Vector2.new(0, 1)
-comboLabel.Position = UDim2.new(0.025, 0, 0.19, 0)
+comboLabel.Position = UDim2.new(0.025, 0, 0.25, 0)
 comboLabel.Size = UDim2.fromOffset(180, 25)
 comboLabel.Text = ""
 comboLabel.Visible = false
 
 local blockLabel = makeText(gui, "BlockStatus", 11, COLORS.Accent, Enum.Font.GothamBold, Enum.TextXAlignment.Left)
 blockLabel.AnchorPoint = Vector2.new(0, 1)
-blockLabel.Position = UDim2.new(0.025, 0, 0.225, 0)
+blockLabel.Position = UDim2.new(0.025, 0, 0.29, 0)
 blockLabel.Size = UDim2.fromOffset(180, 18)
 blockLabel.Text = ""
 blockLabel.Visible = false
