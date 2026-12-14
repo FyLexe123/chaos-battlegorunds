@@ -40,7 +40,6 @@ type CombatState = {
     lastJumpAt: number,
     lastComboHitAt: number,
     lastRequestAt: number,
-    lastHitRequestAt: number,
     lastRequestId: number,
 }
 
@@ -63,7 +62,6 @@ local function newCombatState(): CombatState
         lastJumpAt = -math.huge,
         lastComboHitAt = 0,
         lastRequestAt = 0,
-        lastHitRequestAt = 0,
         lastRequestId = 0,
     }
 end
@@ -327,9 +325,6 @@ local function onCombatHitRequest(player: Player, requestId: any)
     if not state or not pending then return end
 
     local now = workspace:GetServerTimeNow()
-    if now - state.lastHitRequestAt < 0.02 then return end
-    state.lastHitRequestAt = now
-
     local elapsed = now - pending.acceptedAt
     if elapsed < Config.Combat.HitRequestMinDelay then
         return
@@ -399,9 +394,25 @@ local function onCombatHitRequest(player: Player, requestId: any)
         then Players:GetPlayerFromCharacter(targetModel)
         else nil
 
+    local impactPosition = targetRoot.Position
+    if pending.mode == "Downslam" and targetModel and targetModel:IsA("Model") then
+        local groundParams = RaycastParams.new()
+        groundParams.FilterType = Enum.RaycastFilterType.Exclude
+        groundParams.FilterDescendantsInstances = {character, targetModel}
+
+        local groundHit = workspace:Raycast(
+            targetRoot.Position,
+            Vector3.new(0, -120, 0),
+            groundParams
+        )
+        if groundHit then
+            impactPosition = groundHit.Position + Vector3.new(0, 0.08, 0)
+        end
+    end
+
     CombatFeedback:FireAllClients(
         "Hit",
-        targetRoot.Position,
+        impactPosition,
         pending.comboIndex,
         pending.mode,
         player.UserId,
