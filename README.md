@@ -10,7 +10,8 @@ An original, mobile-first Roblox battlegrounds project focused on responsive mov
 - Sprint input and camera FOV feedback.
 - Four-hit M1 input sequence.
 - Uppercut and Downslam request modes after the first three M1 inputs.
-- Server-owned combo state with client acknowledgements.
+- Two-phase attacks: server-validated combo intent followed by a separate, animation-timed hit request.
+- Server-owned combo state with sequence-numbered client acknowledgements.
 - Server-observed jump timing and chronology checks for aerial finishers.
 - Server-side attack cooldown and request throttling.
 - Target selection validated by range, facing, line of sight, and stable scoring.
