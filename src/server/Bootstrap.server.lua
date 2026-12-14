@@ -54,11 +54,14 @@ type PendingAttack = {
     mode: string,
     comboIndex: number,
     acceptedAt: number,
+    hitRequestQueued: boolean,
 }
 
 local combatState: {[Player]: CombatState} = {}
 local pendingAttacks: {[Player]: {[number]: PendingAttack}} = {}
 local lastSprintRequest: {[Player]: number} = {}
+local initializedPlayers: {[Player]: boolean} = {}
+local humanoidStateConnections: {[Player]: RBXScriptConnection} = {}
 
 local function newCombatState(): CombatState
     return {
@@ -389,6 +392,7 @@ local function onCombatRequest(
         mode = requestedMode,
         comboIndex = comboIndex,
         acceptedAt = now,
+        hitRequestQueued = false,
     }
     playerPending[requestId] = pendingAttack
 
@@ -418,11 +422,29 @@ local function onCombatHitRequest(player: Player, requestId: any, requestedChara
     local now = workspace:GetServerTimeNow()
     local elapsed = now - pending.acceptedAt
     if elapsed < Config.Combat.HitRequestMinDelay then
+        -- An animation can place its Hit marker very close to the start of the
+        -- track. Queue one resolution instead of silently dropping that hit.
+        if pending.hitRequestQueued then
+            return
+        end
+
+        pending.hitRequestQueued = true
+        task.delay(Config.Combat.HitRequestMinDelay - elapsed, function()
+            local currentSet = pendingAttacks[player]
+            local current = currentSet and currentSet[requestId]
+            if current ~= pending or player.Character ~= requestedCharacter then
+                return
+            end
+
+            current.hitRequestQueued = false
+            onCombatHitRequest(player, requestId, requestedCharacter)
+        end)
         return
     end
 
     playerPending[requestId] = nil
     if elapsed > Config.Combat.HitRequestMaxDelay then
+        CombatFeedback:FireClient(player, "Swing", nil, pending.comboIndex, pending.mode)
         return
     end
 
@@ -564,16 +586,28 @@ CombatRequest.OnServerEvent:Connect(onCombatRequest)
 CombatHitRequest.OnServerEvent:Connect(onCombatHitRequest)
 
 local function onCharacterAdded(player: Player, character: Model)
+    if player.Character ~= character then
+        return
+    end
+
+    local oldConnection = humanoidStateConnections[player]
+    if oldConnection then
+        oldConnection:Disconnect()
+        humanoidStateConnections[player] = nil
+    end
+
     combatState[player] = newCombatState()
     pendingAttacks[player] = {}
     PlayerStats.AttachCharacter(player, character)
 
     local humanoid = character:WaitForChild("Humanoid", 10)
-    if not humanoid or not humanoid:IsA("Humanoid") then return end
+    if not humanoid or not humanoid:IsA("Humanoid") or player.Character ~= character then
+        return
+    end
 
     humanoid.WalkSpeed = Config.Movement.WalkSpeed
-    humanoid.StateChanged:Connect(function(_, newState)
-        if newState == Enum.HumanoidStateType.Jumping then
+    humanoidStateConnections[player] = humanoid.StateChanged:Connect(function(_, newState)
+        if newState == Enum.HumanoidStateType.Jumping and player.Character == character then
             local currentState = combatState[player]
             if currentState then
                 currentState.lastJumpAt = workspace:GetServerTimeNow()
@@ -583,6 +617,13 @@ local function onCharacterAdded(player: Player, character: Model)
 end
 
 local function onPlayerAdded(player: Player)
+    -- PlayerAdded and the initial GetPlayers() pass can overlap at startup.
+    -- This guard keeps stats and CharacterAdded / Humanoid listeners idempotent.
+    if initializedPlayers[player] then
+        return
+    end
+    initializedPlayers[player] = true
+
     combatState[player] = newCombatState()
     pendingAttacks[player] = {}
     PlayerStats.Initialize(player)
@@ -605,6 +646,14 @@ Players.PlayerRemoving:Connect(function(player)
     lastSprintRequest[player] = nil
     combatState[player] = nil
     pendingAttacks[player] = nil
+    initializedPlayers[player] = nil
+
+    local stateConnection = humanoidStateConnections[player]
+    if stateConnection then
+        stateConnection:Disconnect()
+        humanoidStateConnections[player] = nil
+    end
+
     PlayerStats.Remove(player)
 end)
 
