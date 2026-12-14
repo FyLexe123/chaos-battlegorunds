@@ -284,7 +284,7 @@ CombatFeedback.OnClientEvent:Connect(function(
 )
     if kind == "State" then
         local requestId = arg6
-        if not requestId or requestId < latestAckRequestId then
+        if not requestId or requestId <= latestAckRequestId then
             return
         end
 
