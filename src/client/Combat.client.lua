@@ -1,6 +1,6 @@
 --!strict
--- Mouse, controller, and mobile combat input.
--- Combo state is reconciled from the server; client input never applies damage.
+-- Mouse, controller, and mobile combat input with lightweight local impact presentation.
+-- Gameplay state and damage remain server-authoritative.
 
 local Players = game:GetService("Players")
 local ContextActionService = game:GetService("ContextActionService")
@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -22,43 +23,144 @@ local lastJumpAt = -math.huge
 local localCombo = 0
 local lastComboAt = 0
 local LOCAL_COOLDOWN = Config.Combat.AttackCooldown
+local EFFECT_MAX_DISTANCE = 130
+
+local shakeStrength = 0
+local shakeUntil = 0
 
 UserInputService.JumpRequest:Connect(function()
     lastJumpAt = workspace:GetServerTimeNow()
 end)
 
-local function createHitFlash(position: Vector3, combo: number, mode: string)
-    local orb = Instance.new("Part")
-    orb.Name = "ChaosHitFlash"
-    orb.Shape = Enum.PartType.Ball
-    orb.Material = Enum.Material.Neon
-
-    if mode == "Uppercut" then
-        orb.Color = Color3.fromRGB(100, 220, 255)
-    elseif mode == "Downslam" then
-        orb.Color = Color3.fromRGB(255, 160, 75)
-    else
-        orb.Color = if combo == Config.Combat.ComboCount
-            then Color3.fromRGB(255, 220, 120)
-            else Color3.fromRGB(110, 210, 255)
-    end
-
-    orb.Size = Vector3.new(0.7, 0.7, 0.7)
-    orb.Anchored = true
-    orb.CanCollide = false
-    orb.CanQuery = false
-    orb.CFrame = CFrame.new(position)
-    orb.Parent = workspace
-
-    local endSize = if mode == "Normal" then 2.4 else 3.2
+local function tweenAndCleanup(part: BasePart, duration: number, goals: {[string]: any})
     local tween = TweenService:Create(
-        orb,
-        TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-        {Size = Vector3.new(endSize, endSize, endSize), Transparency = 1}
+        part,
+        TweenInfo.new(duration, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        goals
     )
     tween:Play()
-    Debris:AddItem(orb, 0.24)
+    Debris:AddItem(part, duration + 0.06)
 end
+
+local function newEffectPart(
+    name: string,
+    position: Vector3,
+    color: Color3,
+    material: Enum.Material
+): Part
+    local part = Instance.new("Part")
+    part.Name = name
+    part.Anchored = true
+    part.CanCollide = false
+    part.CanTouch = false
+    part.CanQuery = false
+    part.CastShadow = false
+    part.Material = material
+    part.Color = color
+    part.Position = position
+    part.Parent = workspace
+    return part
+end
+
+local function createImpactEffect(position: Vector3, combo: number, mode: string)
+    local color = if mode == "Uppercut"
+        then Color3.fromRGB(90, 218, 255)
+        elseif mode == "Downslam"
+        then Color3.fromRGB(255, 145, 72)
+        elseif combo == Config.Combat.ComboCount
+        then Color3.fromRGB(255, 220, 125)
+        else Color3.fromRGB(115, 205, 255)
+
+    -- Main flash: one short-lived neon pulse.
+    local flash = newEffectPart("ChaosImpactFlash", position, color, Enum.Material.Neon)
+    flash.Shape = Enum.PartType.Ball
+    flash.Size = Vector3.new(0.35, 0.35, 0.35)
+    tweenAndCleanup(flash, 0.18, {
+        Size = if mode == "Normal" then Vector3.new(2.1, 2.1, 2.1)
+            else Vector3.new(3.1, 3.1, 3.1),
+        Transparency = 1,
+    })
+
+    if mode == "Uppercut" then
+        -- Three rising energy slashes make the launch direction readable.
+        for index = -1, 1 do
+            local slash = newEffectPart(
+                "ChaosUppercutSlash",
+                position + Vector3.new(index * 0.55, 0.8, 0),
+                color,
+                Enum.Material.Neon
+            )
+            slash.Size = Vector3.new(0.12, 1.5, 0.12)
+            slash.CFrame = CFrame.new(slash.Position) * CFrame.Angles(0, 0, math.rad(index * 18))
+            tweenAndCleanup(slash, 0.2, {
+                Size = Vector3.new(0.2, 4.2, 0.2),
+                Transparency = 1,
+            })
+        end
+    elseif mode == "Downslam" then
+        -- A compact ground burst with four outward spokes; intentionally low part count.
+        local groundPosition = position + Vector3.new(0, -2.1, 0)
+        for index = 0, 3 do
+            local angle = math.rad(index * 45)
+            local spoke = newEffectPart(
+                "ChaosDownslamSpoke",
+                groundPosition,
+                color,
+                Enum.Material.Neon
+            )
+            spoke.Size = Vector3.new(0.14, 0.08, 1.15)
+            spoke.CFrame = CFrame.new(groundPosition) * CFrame.Angles(0, angle, 0)
+            tweenAndCleanup(spoke, 0.24, {
+                Size = Vector3.new(0.08, 0.04, 3.8),
+                Transparency = 1,
+            })
+        end
+    elseif combo == Config.Combat.ComboCount then
+        -- The grounded M1 finisher receives a slightly wider cross-shaped flash.
+        for index = 0, 1 do
+            local slash = newEffectPart(
+                "ChaosFinisherSlash",
+                position,
+                color,
+                Enum.Material.Neon
+            )
+            slash.Size = Vector3.new(0.12, 0.12, 2.1)
+            slash.CFrame = CFrame.new(position) * CFrame.Angles(0, math.rad(index * 90), 0)
+            tweenAndCleanup(slash, 0.17, {
+                Size = Vector3.new(0.08, 0.08, 3.6),
+                Transparency = 1,
+            })
+        end
+    end
+end
+
+local function requestCameraShake(strength: number, duration: number)
+    shakeStrength = math.max(shakeStrength, strength)
+    shakeUntil = math.max(shakeUntil, workspace:GetServerTimeNow() + duration)
+end
+
+RunService:BindToRenderStep(
+    "ChaosArenaImpactShake",
+    Enum.RenderPriority.Camera.Value + 1,
+    function()
+        local now = workspace:GetServerTimeNow()
+        local remaining = shakeUntil - now
+        if remaining <= 0 then
+            shakeStrength = 0
+            return
+        end
+
+        local camera = workspace.CurrentCamera
+        if not camera then return end
+
+        local fade = math.clamp(remaining / 0.18, 0, 1)
+        local amplitude = shakeStrength * fade
+        local noiseTime = os.clock() * 34
+        local x = math.noise(noiseTime, 1, 0) * amplitude
+        local y = math.noise(0, noiseTime, 1) * amplitude * 0.65
+        camera.CFrame = camera.CFrame * CFrame.new(x, y, 0)
+    end
+)
 
 local function chooseAttackMode(now: number): string
     if now - lastComboAt > Config.Combat.ComboResetTime then
@@ -97,9 +199,7 @@ local function attackAction(
     end
 
     lastLocalAttack = now
-    local mode = chooseAttackMode(now)
-    CombatRequest:FireServer(mode)
-
+    CombatRequest:FireServer(chooseAttackMode(now))
     return Enum.ContextActionResult.Sink
 end
 
@@ -119,10 +219,11 @@ CombatFeedback.OnClientEvent:Connect(function(
     position: Vector3?,
     combo: number,
     mode: string?,
+    attackerUserId: number?,
+    targetUserId: number?,
     serverTime: number?
 )
     if kind == "State" then
-        -- Keep the client combo display/input decision aligned with the server.
         localCombo = math.clamp(combo, 0, Config.Combat.ComboCount - 1)
         lastComboAt = if localCombo > 0
             then (serverTime or workspace:GetServerTimeNow())
@@ -131,7 +232,20 @@ CombatFeedback.OnClientEvent:Connect(function(
     end
 
     if kind == "Hit" and position then
-        createHitFlash(position, combo, mode or "Normal")
+        local character = player.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        if not root or not root:IsA("BasePart") then return end
+
+        local distance = (root.Position - position).Magnitude
+        if distance <= EFFECT_MAX_DISTANCE then
+            createImpactEffect(position, combo, mode or "Normal")
+        end
+
+        if player.UserId == attackerUserId or player.UserId == targetUserId then
+            local intensity = if mode == "Normal" then 0.055 else 0.11
+            local duration = if mode == "Normal" then 0.10 else 0.18
+            requestCameraShake(intensity, duration)
+        end
     end
 end)
 
@@ -142,4 +256,4 @@ player.CharacterAdded:Connect(function()
     lastComboAt = 0
 end)
 
-print("[CHAOS ARENA] Reconciled combat input initialized.")
+print("[CHAOS ARENA] Combat input, impact VFX, and local camera feedback initialized.")
