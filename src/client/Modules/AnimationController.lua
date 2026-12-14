@@ -46,7 +46,7 @@ local function loadCharacter(character: Model)
     end
 
     for name, id in pairs(Config.Animations) do
-        if name ~= "FallbackHitDelay" and typeof(id) == "string" then
+        if name ~= "HitMarker" and typeof(id) == "string" then
             local animationId = normalizeAnimationId(id)
             if animationId then
                 local animation = Instance.new("Animation")
@@ -97,6 +97,7 @@ function AnimationController.PlayAttack(
 
     local hitSent = false
     local markerConnection: RBXScriptConnection? = nil
+    local endedConnection: RBXScriptConnection? = nil
 
     local function fireHitOnce()
         if hitSent then return end
@@ -110,13 +111,22 @@ function AnimationController.PlayAttack(
         onHitMarker()
     end
 
-    markerConnection = track:GetMarkerReachedSignal("Hit"):Connect(fireHitOnce)
+    markerConnection = track:GetMarkerReachedSignal(Config.Animations.HitMarker):Connect(fireHitOnce)
+    endedConnection = track.Ended:Connect(function()
+        if not hitSent then
+            warn("[CHAOS ARENA] Animation " .. animationName .. " ended without its Hit marker.")
+        end
+        if markerConnection then
+            markerConnection:Disconnect()
+            markerConnection = nil
+        end
+        if endedConnection then
+            endedConnection:Disconnect()
+            endedConnection = nil
+        end
+    end)
+
     track:Play(0.06, 1, 1)
-
-    -- A fallback keeps an animation usable if its marker was accidentally omitted.
-    -- The marker wins when authored before the fallback delay.
-    task.delay(Config.Animations.FallbackHitDelay, fireHitOnce)
-
     return true
 end
 
