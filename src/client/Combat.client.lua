@@ -347,7 +347,7 @@ CombatFeedback.OnClientEvent:Connect(function(
     kind: string,
     position: Vector3?,
     combo: number,
-    mode: string?,
+    mode: any?,
     arg5: any?,
     arg6: any?,
     arg7: boolean?
@@ -394,7 +394,7 @@ CombatFeedback.OnClientEvent:Connect(function(
     end
 
     if kind == "Dash" then
-        local dashUserId = arg5
+        local dashUserId = mode
         local dashPlayer = if typeof(dashUserId) == "number"
             then Players:GetPlayerByUserId(dashUserId)
             else nil
