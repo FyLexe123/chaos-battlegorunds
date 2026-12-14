@@ -519,3 +519,16 @@ A first presentation pass has been added to the client:
 - Effect range and camera intensity/duration live in shared configuration.
 
 This is deliberately a lightweight placeholder VFX pass, not the final art direction. It has not been measured in Studio or on a phone. Replace or refine it after profiling and after the reference-image art direction is available.
+
+
+## 23. Animation integration scaffold
+
+A reusable client animation loader has been added under src/client/Modules/AnimationController.lua.
+
+- The shared Config now has empty slots for M1_1 through M1_4, Uppercut, and Downslam.
+- When an animation ID is empty, the current prototype falls back to immediate server input, so the existing combat test path remains available.
+- When an ID is present, the controller plays the animation and sends the attack request only when its configured Hit marker is reached.
+- If an animation ends without a Hit marker, the client reports a warning instead of silently registering a hit at an arbitrary frame.
+- Animation IDs are intentionally blank because no character animation assets have yet been authored and published in Roblox Studio.
+
+See docs/ANIMATION_ASSET_GUIDE.md for the asset list and marker convention.
