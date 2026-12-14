@@ -60,6 +60,25 @@ require(client_remotes == server_remotes,
 require("SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)" not in hud_source,
         "HUD must not disable Roblox's native health display")
 
+# Regression guards added during the source-level debugging pass.
+require("hitRequestQueued" in server_source,
+        "early animation hit markers must be queued, not silently discarded")
+require("initializedPlayers" in server_source and "humanoidStateConnections" in server_source,
+        "player/character lifecycle setup must be idempotent and clean up state listeners")
+require('workspace:GetPropertyChangedSignal("CurrentCamera")' in movement_source,
+        "sprint FOV must follow replacement CurrentCamera instances")
+require("SupremeWhiffStreak" in client_sources,
+        "accepted swings without a target must have a lightweight whiff response")
+require("SupremeImpactDust" in client_sources and "Enum.Material.SmoothPlastic" in client_sources,
+        "ordinary-character impact feedback must not rely on neon energy bursts")
+
+character_doc = ROOT / "docs/CHARACTER_01_THE_ORDINARY.md"
+require(character_doc.is_file(), "The Ordinary character design sheet is missing")
+character_source = character_doc.read_text(encoding="utf-8")
+for required_phrase in ("No passive aura", "Passing By", "Loose Change", "Not Now", "Just a Step"):
+    require(required_phrase in character_source,
+            f"The Ordinary design sheet is missing required decision: {required_phrase}")
+
 print("PROJECT VALIDATION PASSED")
 print(f"Mapped directories: {len(mappings)}")
 print(f"Client/server RemoteEvents match: {', '.join(sorted(client_remotes))}")
