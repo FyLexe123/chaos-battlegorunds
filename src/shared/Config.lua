@@ -11,6 +11,18 @@ local Config = {
         FovTweenTime = 0.18,
     },
 
+    Animations = {
+        -- Replace empty strings with published Roblox animation asset IDs.
+        -- Every attack animation should contain a "Hit" event marker at contact.
+        M1_1 = "",
+        M1_2 = "",
+        M1_3 = "",
+        M1_4 = "",
+        Uppercut = "",
+        Downslam = "",
+        FallbackHitDelay = 0.14,
+    },
+
     Combat = {
         ComboCount = 4,
         ComboResetTime = 1.1,
