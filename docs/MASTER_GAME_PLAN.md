@@ -577,3 +577,20 @@ A first defensive movement layer has been added:
 - Dash cooldown is checked on the server.
 - The current block is damage mitigation, not a perfect parry or guard-break system. Those remain planned after playtesting and basic balance.
 - Dash currently uses a server-applied impulse; distance and feel must be measured in Studio with actual network ownership and mobile input.
+
+
+## 27. Session statistics and combat HUD
+
+### Session statistics
+- A server module creates the default Roblox leaderstats values KOs, Deaths, and Streak.
+- Server-validated damage updates a short-lived creator tag on the target Humanoid.
+- When a player dies, their Deaths count increases and their streak resets.
+- If a valid player creator tag exists, that player's KO and Streak counts increase.
+- These values are session-only. DataStore persistence is deliberately not enabled before the combat loop is stable.
+
+### HUD
+- A light, responsive ScreenGui displays health, match record, combo feedback, and block state.
+- The layout moves health/status information into the upper-left safe area to avoid covering the standard mobile movement thumb zone.
+- On touch devices, panel widths and text size are reduced.
+- UI values are display-only; the server owns all combat and stat changes.
+- The final HUD still needs a visual review on phone aspect ratios and safe-area layouts.
