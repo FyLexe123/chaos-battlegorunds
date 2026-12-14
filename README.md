@@ -17,6 +17,8 @@ An original, mobile-first Roblox battlegrounds project focused on responsive mov
 - Target selection validated by range, facing, line of sight, and stable scoring.
 - Lightweight hit effects with finisher-specific visual language.
 - Small camera feedback for the attacker and target.
+- Hold-to-block input with server-side frontal damage and knockback reduction.
+- Directional dash with a server-enforced cooldown and mobile button.
 - Studio-only greybox arena with a basic training dummy.
 - Animation loader scaffold for M1_1–M1_4, Uppercut, and Downslam; published IDs are still blank.
 
