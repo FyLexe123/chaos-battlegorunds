@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local PlayerStats = require(script.Parent:WaitForChild("Services"):WaitForChild("PlayerStats"))
 
 if RunService:IsStudio() then
     local StudioTestWorld = require(script.Parent:WaitForChild("World"):WaitForChild("StudioTestWorld"))
@@ -439,6 +440,7 @@ local function onCombatHitRequest(player: Player, requestId: any)
         end
     end
 
+    PlayerStats.TagDamage(player, targetHumanoid)
     targetHumanoid:TakeDamage(damage)
 
     attackerRoot = character:FindFirstChild("HumanoidRootPart")
@@ -534,6 +536,7 @@ CombatHitRequest.OnServerEvent:Connect(onCombatHitRequest)
 local function onCharacterAdded(player: Player, character: Model)
     combatState[player] = newCombatState()
     pendingAttacks[player] = {}
+    PlayerStats.AttachCharacter(player, character)
 
     local humanoid = character:WaitForChild("Humanoid", 10)
     if not humanoid or not humanoid:IsA("Humanoid") then return end
@@ -552,6 +555,7 @@ end
 local function onPlayerAdded(player: Player)
     combatState[player] = newCombatState()
     pendingAttacks[player] = {}
+    PlayerStats.Initialize(player)
 
     player.CharacterAdded:Connect(function(character)
         onCharacterAdded(player, character)
@@ -571,6 +575,7 @@ Players.PlayerRemoving:Connect(function(player)
     lastSprintRequest[player] = nil
     combatState[player] = nil
     pendingAttacks[player] = nil
+    PlayerStats.Remove(player)
 end)
 
 print("[CHAOS ARENA] Two-phase server-authoritative combat initialized.")
