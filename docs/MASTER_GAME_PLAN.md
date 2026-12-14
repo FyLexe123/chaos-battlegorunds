@@ -2,7 +2,7 @@
 
 Version: 0.1 planning baseline  
 Platform: Roblox  
-Primary target: mobile first, with keyboard/mouse and controller support  
+Platform target: high-quality PC and mobile as equal first-class experiences, with controller support  
 Status: design and code audit; Studio playtest still pending
 
 ## 1. Product vision
@@ -29,13 +29,13 @@ The game should feel:
 ## 3. Core match loop
 
 Recommended first public loop:
-1. Player joins a compact lobby or enters the active arena.
-2. Player selects an available character.
-3. Player spawns with a short, visible spawn-protection window.
-4. Player fights in a free-for-all arena.
-5. The game records eliminations, assists, deaths, and streaks.
-6. Player respawns and can re-enter quickly.
-7. Player can practice in a separate training space and change characters between lives or at a safe selection point.
+1. Player joins and enters the active arena directly; there is no main menu at launch.
+2. Player spawns as their last-used character.
+3. Player fights in the first free-for-all arena.
+4. The game records session eliminations, deaths, and streaks.
+5. Player respawns and can re-enter quickly.
+6. Character, settings, and emote panels are opened from compact HUD controls; character changes apply at a safe respawn point.
+7. A separate training space is available for practice once the core arena loop is stable.
 
 Later options:
 - Duels and small-team modes.
@@ -157,8 +157,7 @@ A future standard layout can use four ability slots:
 
 Every ability design sheet must specify:
 - Input and targeting.
-- Startup, active, and recovery timings.
-- Cooldown.
+- Startup, active, and recovery timings.- Cooldown.
 - Range and area.
 - Whether it can be blocked, interrupted, dodged, or punished.
 - Damage / utility values.
@@ -171,10 +170,11 @@ Every ability design sheet must specify:
 Planned structure:
 - Meter gained through meaningful combat participation, not simply idling.
 - Clear meter UI and an unmistakable activation cue.
-- A short activation animation with controlled camera emphasis.
-- Temporary character transformation or power-up presentation.
-- A distinct temporary moveset.
+- A short activation animation that is separate from all Ultimate attack animations.
+- Character-specific visual presentation; a transformation, aura, or power-up effect is optional and must be justified by that character's identity.
+- A distinct temporary moveset or limited selection of Ultimate abilities.
 - A defined duration and end state.
+- Camera behaviour is character-specific. The Ordinary's activation has no cinematic camera and no aura; cinematic framing may occur only during a successfully confirmed Ultimate ability.
 - Clear counterplay and no permanent stat advantage.
 
 Balance the meter so it rewards play without encouraging farming or spawn camping.
@@ -244,7 +244,7 @@ Build reusable effect templates for:
 - Dash trail.
 - Guard impact / guard break.
 - Ability charge, projectile, area marker, and detonation.
-- Ultimate activation and aura.
+- Character-specific Ultimate activation / ability presentation; aura only where explicitly approved for that character.
 - Landing dust and small environmental debris.
 
 ### Effect rules
@@ -286,15 +286,15 @@ Use positional audio for nearby actions and global audio only for music or UI. A
 
 ## 11. UI and input
 
-### Core HUD
-- Health.
-- Character name / portrait.
-- Ability buttons and cooldowns.
-- Ultimate meter.
-- Combo or hit-confirm cue where useful.
-- Kill feed and score display.
-- Match / arena status.
-- Settings and control help.
+### Core HUD — accepted launch layout
+- Keep Roblox's native health UI; do not duplicate it with a custom health bar.
+- Upper-right quick controls, in order: Character, Settings, Emote wheel.
+- Four ability buttons in one horizontal row at the lower-right.
+- Ultimate charge meter immediately above the four ability buttons.
+- Keep the centre of the screen clear.
+- Do not add persistent combo popups, KO notifications, large stat cards, or a large logo panel.
+- Cooldown state and remaining-time feedback belong inside the four ability slots when ability data is connected.
+- Character selection, settings, and emote panels are compact overlays, not separate main-menu screens.
 
 ### Mobile
 - Large attack input.
@@ -317,8 +317,7 @@ Planned:
 - Quick tutorial that teaches movement, M1, Uppercut, and Downslam.
 - Training dummy / practice area with optional damage readout.
 - Character mastery and cosmetic rewards.
-- Daily/weekly challenges only if they are lightweight and fair.
-- Match stats and personal records.
+- Daily/weekly challenges only if they are lightweight and fair.- Match stats and personal records.
 - Spectating after elimination.
 - Emotes and non-combat social expression.
 
@@ -433,39 +432,39 @@ The first playable milestone is not a public launch. It is a private test with o
 
 ## 19. Recommended build order
 
-### Phase A — Combat foundation
-1. Refactor combat into server-owned state and validated requests.
-2. Add authoritative combo acknowledgements.
-3. Add server-tracked jump timing for Uppercut and Downslam.
-4. Make hit selection deterministic.
-5. Add a training dummy and visible debug hitbox mode for Studio only.
-6. Test two clients and mobile inputs.
+### Phase A — Combat foundation and design contract
+1. Keep the server-owned combat state and validated request architecture as the foundation.
+2. Complete the design sheets for The Ordinary's normal kit and Ultimate kit before implementing move-specific logic.
+3. Define the common ability state flow: Startup / Tell → Catch Attempt → Server Confirmation → Follow-up / Finisher → Recovery.
+4. Define reusable server hit geometry for single-target contact, line / cone / arc, swept volume, projectile, radial area, ground field, and tether.
+5. Add per-attack hit ledgers, target caps, falloff, interruption, cancellation, and miss recovery rules.
+6. Add Studio debug visualisation for the exact server hit shapes and telegraphs.
 
-### Phase B — First character feel
-1. Create the first original character.
-2. Produce the full movement and M1 animation set.
-3. Add Uppercut and Downslam animations.
-4. Connect animation markers to hit windows, VFX, and SFX.
-5. Tune hitstun, knockback, recovery, and camera impulses.
+### Phase B — The Ordinary: first complete character
+1. Finalise the character identity, silhouette, movement language, strengths, and weaknesses.
+2. Design four normal abilities with distinct gameplay purposes and counterplay.
+3. Finalise the four Ultimate hit-confirm concepts and the separate activation animation.
+4. Produce a connected animation storyboard for M1, aerial finishers, normal abilities, and Ultimate finishers.
+5. Implement one ability at a time; validate each hit-confirm and area geometry on the server.
+6. Integrate production VFX / SFX and tune camera feedback only after the move functions correctly.
 
-### Phase C — Playable arena
-1. Build one compact arena.
-2. Add spawns, respawn flow, scoreboard, and kill feed.
-3. Add a training room.
-4. Run mobile performance and multiplayer tests.
+### Phase C — First playable combat arena
+1. Build the production-quality version of one compact arena using original art.
+2. Add the final spawn / respawn flow and training space.
+3. Test the complete first character in Studio with multiple clients.
+4. Test the same moves with keyboard / mouse, controller, and touch controls.
+5. Profile effects and input responsiveness on a baseline phone and low graphics settings.
 
-### Phase D — Character identity
-1. Add four signature abilities for the first character.
-2. Add cooldown UI and counterplay.
-3. Add ultimate / awakening.
-4. Balance and test before creating a second character.
+### Phase D — Second character and launch systems
+1. Design and implement the second character after The Ordinary is cohesive and stable.
+2. Integrate the Early Access Gamepass with server-side ownership checks and clear purchase messaging.
+3. Complete character selection, settings, emote wheel, cooldown UI, and saved last-used character.
+4. Add persistent data only after the combat loop and respawn flow are stable.
 
-### Phase E — Game-wide systems
-1. Character select and progression.
-2. Data saving.
-3. Duels, parties, private matches, and spectating.
-4. Analytics and moderation tools.
-5. Additional arenas, characters, cosmetics, and live updates.
+### Phase E — Expansion
+1. Duels, small-team modes, parties, private matches, and spectating.
+2. Match history, leaderboards, moderation pathways, and analytics.
+3. Additional arenas, characters, cosmetics, and live updates.
 
 ## 20. Definition of done
 
@@ -478,7 +477,6 @@ Supreme Battlegrounds is ready for a small public test only when:
 - Respawn, score, and character selection work consistently.
 - There are no known critical remote-validation or data-loss issues.
 - A multi-client Studio test has passed.
-
 
 ## 21. Combat Core 0.2 implementation update — 2026-12-14
 
@@ -638,7 +636,6 @@ These decisions supersede older generic recommendations in this document where t
 ## 31. The Ordinary — character and Ultimate design decisions
 
 ### Character identity and normal mode
-
 - The Ordinary is the first free character and uses the carefree / absurd-power archetype.
 - In normal mode the character looks ordinary and unremarkable: no persistent aura and no constant energy effects.
 - The normal M1 chain deals standard damage. The character's exaggerated power is expressed through signature abilities, not inflated basic combo damage.
@@ -714,4 +711,96 @@ The project is between **combat-foundation prototype** and **first-character pro
 - Fully integrated final HUD and functional panels.
 - Production arena and full multiplayer / mobile playtests.
 - Roblox Studio runtime acceptance testing.
+
+
+## 33. Combat showcase review — 2026-12-14
+
+A full visual review of the user-provided 5:30.5 reference video was completed using approximately half-second samples across the timeline. The time-coded observations and limitations are documented in [docs/REFERENCE_VIDEO_ANALYSIS.md](REFERENCE_VIDEO_ANALYSIS.md).
+
+### Adopted lessons
+- The identity of a move must be its gameplay interaction, not only its colour or particles.
+- Distinct move families observed include close-contact routes, directional sweeps, projectile-style attacks, field / vortex catches, tether-like captures, launch routes, and ground-surface effects.
+- A clear route has a readable anticipation / tell, catch attempt, confirmed result, follow-up, peak impact, and recovery.
+- Most of the reference maintains third-person gameplay framing; close-ups are occasional emphasis. Supreme Battlegrounds keeps ordinary attacks in the normal camera and reserves cinematic framing for confirmed Ultimate finishers.
+- Dust, debris, ground response, trails, and rings should reinforce the actual hit geometry.
+- Large flashes and full-screen effects must be toned down enough to preserve combat visibility, especially on phones.
+
+### Limits of the reference
+The video does not establish exact inputs, frames, hitboxes, damage, cooldowns, defensive interactions, networking, or mobile performance. None of those values are copied or inferred. The video is a visual / interaction reference, not a technical specification.
+
+## 34. Ability and combo design standard
+
+Every character must have a distinct set of gameplay verbs. Two abilities are not considered different merely because they use different colours, sounds, or particle textures.
+
+### Required move flow
+
+For each ability, define the applicable stages:
+1. **Tell / anticipation:** the attacker communicates intent; the opponent can read the threat.
+2. **Catch attempt:** the player performs the specific interaction (approach, aim, counter, zone placement, tether connection, directional sweep, or another defined method).
+3. **Server confirmation:** the server validates timing, range, facing, line of sight, character state, and the move's hit geometry.
+4. **Follow-up:** the move's animation and target reaction continue only after a valid catch.
+5. **Peak impact:** the main hit / area response occurs once, with the move's explicit damage and knockback rules.
+6. **Recovery:** the attacker returns to a controllable state; misses and interruptions have defined recovery behaviour.
+
+Not every move needs every stage, but every move must clearly define what counts as success and failure.
+
+### Hit-confirm and area archetypes
+
+The design catalogue may use:
+- Direct contact / close-range catch.
+- Chase / rush / leap catch.
+- Aim / projectile hit.
+- Reactive counter catch.
+- Ground-zone / delayed-field catch.
+- Tether / pull / sustained connection.
+- Directional line, cone, arc, or swept-volume hit.
+- Launch / aerial follow-up.
+- Radial ground impact or persistent surface field.
+
+A character's four normal abilities should not all use the same catch method. The selection should create tactical variety while preserving a coherent character identity.
+
+### The Ordinary — four Ultimate slots
+
+The following three hit-confirm concepts are established:
+1. **Chase and catch:** movement, steering, spacing, and timing determine success.
+2. **Aim and hit:** a reticle-supported shot must actually connect; a miss is a miss.
+3. **Counter timing:** the opponent must attack during the valid counter window.
+
+**Recommended fourth concept, pending user approval: Zone Catch.** The player marks a short-lived ground area; opponents inside the server-validated footprint when the catch resolves are captured for the unique finisher. This adds a field-control mechanic rather than another instant projectile. The visual should use a restrained ground ring, dust, and environmental response—not a persistent aura.
+
+The tether / pull concept seen in the reference is a strong option for The Ordinary's normal kit or a future character. It should be treated as a sustained connection with range, line-of-sight, duration, and escape rules, not as an instant projectile.
+
+The Ultimate activation remains a separate, non-damaging character animation with no cinematic camera and no aura. Each of the four Ultimate abilities has its own attack / finisher animation. Only one Ultimate ability may be used per activation; after use, the Ultimate state ends. The successful primary target receives the previously approved decisive one-hit knockout result. The miss / block / interruption cost still needs a deliberate final decision.
+
+### One-shot route rule
+
+A “one-shot combo” is designed as a high-impact route that must be earned through its opener / catch condition and follow-up. It must not be an unavoidable one-button elimination. The normal kit should remain balanced through startup visibility, evade / block / counter options, miss recovery, cooldown, and server-side validation. The previously approved one-hit knockout rule is specific to a successful The Ordinary Ultimate catch against its valid primary target.
+
+### Per-move design sheet — mandatory fields
+
+Before implementation, every move must document:
+- Purpose, unique gameplay verb, range, and intended target count.
+- PC, controller, and mobile input.
+- Startup tell, active / catch window, follow-up, finisher, and recovery.
+- Hit shape and target acquisition.
+- Primary-target and nearby splash-target behaviour.
+- Damage / displacement intent, falloff, target cap, and hit-once policy.
+- Block, evade, interrupt, counter, line-of-sight, and obstruction rules.
+- Miss, cancellation, and cooldown / Ultimate-consumption rules.
+- Animation list and event-marker timeline.
+- VFX, SFX, camera, and UI feedback.
+- Server validation and exploit / latency considerations.
+- Studio acceptance tests and low-end mobile readability checks.
+
+## 35. Current next steps
+
+The project remains between the combat-foundation prototype and first-character production. The next work is design-led, not a new roster expansion:
+
+1. Complete The Ordinary's character sheet and combat identity.
+2. Design its four normal abilities using the mandatory per-move sheet; ensure the four gameplay verbs are meaningfully different.
+3. Finalise the fourth Ultimate catch concept and the failure / consumption rules for all four Ultimate options.
+4. Create animation storyboards and marker timelines before publishing animation assets.
+5. Implement a reusable server-authoritative ability service with the required hit-shape modules and per-target hit tracking.
+6. Validate one complete ability at a time with a training dummy, then two real clients, then touch controls.
+7. Only after The Ordinary passes the acceptance gates, start the second character and Gamepass work.
 
