@@ -795,7 +795,7 @@ Before implementation, every move must document:
 
 ## 35. Current next steps
 
-The project remains between the combat-foundation prototype and first-character production. The next work is design-led, not a new roster expansion:
+The first-character design draft and source-level prototype debugging pass are complete. The project is now moving from combat-foundation prototype into ability implementation; the next work is a controlled, testable engineering phase, not a roster expansion:
 
 1. Treat docs/CHARACTER_01_THE_ORDINARY.md as the proposed v1 design baseline; do not silently change its identity or move verbs during implementation.
 2. Finalise the still-open Ultimate fourth catch choice and failure / consumption rules before Ultimate code begins.
