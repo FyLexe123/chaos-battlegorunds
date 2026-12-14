@@ -156,7 +156,7 @@ DashRequest.OnServerEvent:Connect(function(player: Player)
     local direction = horizontal.Unit
 
     root:ApplyImpulse(direction * root.AssemblyMass * Config.Movement.DashImpulse)
-    CombatFeedback:FireClient(player, "Dash", root.Position)
+    CombatFeedback:FireClient(player, "Dash", root.Position, 0)
 end)
 
 local function isAirborne(humanoid: Humanoid): boolean
