@@ -1,15 +1,15 @@
 # Character 01 — The Ordinary
 
 **Document status:** Design draft v1 — proposed moves and values require Studio tuning  
-**Role:** Launch roster character 01 / free — selected by the player; never forced as a universal avatar  
+**Role:** Launch moveset 01 / free — selected by the player; does not replace the player's Roblox avatar  
 **Archetype:** Carefree, understated, overwhelming physical power  
 **Design promise:** Looks like an ordinary person. Never announces power with a permanent aura. The result of a small, casual action is what surprises the opponent.
 
 ## 1. Core identity
 
-**Roster rule:** The Ordinary is one selectable character in the game's roster, not the game's fixed player avatar. Every player chooses their own character through the character-selection system. The selected character is spawned for that player and remains independent of other players' choices. The launch roster begins with two selectable characters; The Ordinary is the free option and the second character is planned as Early Access.
+**Avatar rule:** Every player keeps the Roblox avatar they personally created and equipped on their Roblox account. The game must not replace that appearance with a fixed custom character model. The Ordinary is a selectable **moveset / fighting style**, not a separate body or avatar. The second Early Access option is also a moveset unlock, not an avatar replacement. Players choose independently; multiple players may use the same moveset.
 
-**Rig standard:** The entire game uses **R6**. All playable characters, NPC test dummies, hit reactions, locomotion, M1s, abilities, Ultimate animations, and emotes must be authored and validated for the six-part R6 rig. Do not create R15-only animation assets or assume R15 body parts / Motor6D joints. Character selection must spawn the selected R6 character model while preserving the player's ownership, controls, stats, and network identity.
+**Rig standard:** The entire experience uses **R6**. The player's own Roblox avatar appearance is loaded onto the standard six-part R6 character rig. All locomotion, hit reactions, M1s, abilities, Ultimate animations, emotes, and NPC test dummies must be authored and validated for R6. Do not create R15-only animation assets or assume R15 body parts / Motor6D joints. Preserve the player's Roblox appearance as far as the R6 avatar system supports it; R15-only body proportions, layered clothing, and accessories may have compatibility limits and must be checked in Studio. The selected moveset changes abilities and combat presentation, never the player's chosen avatar identity.
 
 The first showcased character in the user-provided reference was identified by the user as Saitama. The useful inspiration is the contrast: an unremarkable everyday appearance paired with effortless, disproportionate impact.
 
