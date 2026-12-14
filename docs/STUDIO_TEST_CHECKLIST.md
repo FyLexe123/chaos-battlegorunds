@@ -112,6 +112,18 @@ Use Studio's server-and-clients test mode with at least two clients.
 - [ ] DASH cannot be started while blocking.
 - [ ] Respawn clears block state and dash cooldown state.
 
+## Session stats and HUD
+
+- [ ] Leaderstats appear with KOs, Deaths, and Streak.
+- [ ] A KO increments only after the victim Humanoid dies.
+- [ ] The victim's Deaths increments once per life.
+- [ ] The victim's streak resets on death.
+- [ ] A player who contributed the latest damage receives the KO when the target dies within the creator-tag window.
+- [ ] Health HUD follows the current Humanoid and refreshes after respawn.
+- [ ] Combo HUD reflects server acknowledgements, not unconfirmed damage.
+- [ ] Block status appears while guard is held and disappears when released.
+- [ ] HUD panels do not overlap default mobile jump, movement, or attack controls.
+
 ## Animation and impact presentation
 
 - [ ] Confirm each configured attack animation loads on the correct rig.
