@@ -45,6 +45,7 @@ local Config = {
         DownslamForce = 72,
 
         -- Measured from the server-observed start of the jump.
+        UppercutIntentDelay = 0.045,
         UppercutInputWindow = 0.26,
         DownslamInputWindow = 0.95,
         InputTimingTolerance = 0.04,
