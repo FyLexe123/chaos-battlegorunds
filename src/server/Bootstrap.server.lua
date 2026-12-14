@@ -98,9 +98,12 @@ local function applyWalkSpeed(player: Player, isSprinting: boolean)
     local humanoid = character:FindFirstChildOfClass("Humanoid")
     if not humanoid or humanoid.Health <= 0 then return end
 
-    humanoid.WalkSpeed = if isSprinting
+    local targetSpeed = if isSprinting
         then Config.Movement.SprintSpeed
         else Config.Movement.WalkSpeed
+    if humanoid.WalkSpeed ~= targetSpeed then
+        humanoid.WalkSpeed = targetSpeed
+    end
 end
 
 SprintRequest.OnServerEvent:Connect(function(player: Player, isSprinting: any)
@@ -163,7 +166,7 @@ DashRequest.OnServerEvent:Connect(function(player: Player)
     local direction = horizontal.Unit
 
     root:ApplyImpulse(direction * root.AssemblyMass * Config.Movement.DashImpulse)
-    CombatFeedback:FireClient(player, "Dash", root.Position, 0)
+    CombatFeedback:FireAllClients("Dash", root.Position, 0, player.UserId)
 end)
 
 local function isAirborne(humanoid: Humanoid): boolean
