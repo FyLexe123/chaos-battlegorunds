@@ -120,6 +120,15 @@ local function createTrainingDummy(parent: Instance, position: Vector3)
         label.Text = "TRAINING DUMMY  |  " .. tostring(math.max(0, math.floor(health))) .. " HP"
     end)
 
+    humanoid.Died:Connect(function()
+        task.delay(1.4, function()
+            if not model.Parent then return end
+            local replacementPosition = position
+            model:Destroy()
+            createTrainingDummy(parent, replacementPosition)
+        end)
+    end)
+
     task.defer(function()
         if root.Parent then
             pcall(function()
