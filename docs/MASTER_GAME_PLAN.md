@@ -832,4 +832,20 @@ Names and tunable values remain draft labels until animation, balance, and Studi
 - Test each ability independently before connecting the full kit.
 
 ### Current phase update
-The Ordinary's design v1 sheet exists. The next implementation gate is a focused source-level debugging pass and then building the reusable, server-authoritative ability framework. Do not claim the character is playable until animation assets, move logic, and Studio multiplayer / mobile acceptance tests pass.
+The Ordinary's design v1 sheet exists. The first source-level debugging pass is complete and its CI checks pass. The next implementation gate is to build the reusable, server-authoritative ability framework and implement one move at a time. Do not claim the character is playable until animation assets, move logic, and Studio multiplayer / mobile acceptance tests pass.
+
+
+## 37. First source-level debugging pass — 2026-12-14
+
+The first character design pass was followed by a source-level debugging round. Changes and their limitations are recorded in [docs/TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md).
+
+- Early animation hit markers are queued once when they arrive before the server's minimum accepted delay; they are no longer silently discarded.
+- Player initialization is idempotent across PlayerAdded and the startup GetPlayers pass.
+- Previous Humanoid StateChanged connections are disconnected, and the active character is rechecked after waiting for its Humanoid.
+- Sprint FOV follows the current Workspace camera and reapplies after CurrentCamera replacement.
+- A server-reported whiff now produces a light, non-damaging client cue.
+- The Ordinary's prototype normal / aerial impact feedback has been changed from bright neon energy flashes to neutral dust-toned effects.
+
+### Verification boundary
+
+The latest automated workflow run (49393654895) passed Luau compilation, project JSON validation, client/server RemoteEvent checks, Rojo place build, and artifact upload. This does not replace Roblox Studio runtime, multi-client, or touch-device testing.
