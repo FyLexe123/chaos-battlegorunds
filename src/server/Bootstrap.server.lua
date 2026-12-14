@@ -3,11 +3,17 @@
 -- Clients request an action; this script validates and resolves its gameplay result.
 
 local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+if RunService:IsStudio() then
+    local StudioTestWorld = require(script.Parent:WaitForChild("World"):WaitForChild("StudioTestWorld"))
+    StudioTestWorld.Build()
+end
 
 local function getOrCreateRemote(name: string): RemoteEvent
     local existing = Remotes:FindFirstChild(name)
