@@ -128,7 +128,7 @@ local function findTarget(attacker: Player): (Humanoid?, BasePart?)
 
     -- Spatial-query result order is not deterministic. Score every valid target
     -- and select the best candidate instead of accepting the first returned part.
-    local candidates: {[Model]: {humanoid: Humanoid, root: BasePart, score: number}} = {}
+    local candidates: {[Model]: {humanoid: Humanoid, root: BasePart, score: number, tieKey: string}} = {}
 
     for _, part in parts do
         local model = part:FindFirstAncestorOfClass("Model")
@@ -153,6 +153,7 @@ local function findTarget(attacker: Player): (Humanoid?, BasePart?)
                             humanoid = humanoid,
                             root = targetRoot,
                             score = score,
+                            tieKey = model:GetFullName(),
                         }
                     end
                 end
@@ -163,10 +164,16 @@ local function findTarget(attacker: Player): (Humanoid?, BasePart?)
     local bestHumanoid: Humanoid? = nil
     local bestRoot: BasePart? = nil
     local bestScore = math.huge
+    local bestTieKey = ""
 
     for _, candidate in pairs(candidates) do
-        if candidate.score < bestScore then
+        local isBetter = candidate.score < bestScore - 0.001
+        local isStableTie = math.abs(candidate.score - bestScore) <= 0.001
+            and (bestTieKey == "" or candidate.tieKey < bestTieKey)
+
+        if isBetter or isStableTie then
             bestScore = candidate.score
+            bestTieKey = candidate.tieKey
             bestHumanoid = candidate.humanoid
             bestRoot = candidate.root
         end
@@ -176,12 +183,6 @@ local function findTarget(attacker: Player): (Humanoid?, BasePart?)
 end
 
 local function onCombatRequest(player: Player, requestedMode: any)
-    if requestedMode ~= "Normal" and requestedMode ~= "Uppercut" and requestedMode ~= "Downslam" then
-        local existingState = combatState[player]
-        if existingState then rejectRequest(player, existingState) end
-        return
-    end
-
     local state = combatState[player]
     if not state then
         state = newCombatState()
@@ -190,11 +191,16 @@ local function onCombatRequest(player: Player, requestedMode: any)
 
     local now = workspace:GetServerTimeNow()
 
-    -- Cheap per-request throttle also covers malformed or rejected requests.
+    -- Throttle every request before inspecting its payload, including malformed ones.
     if now - state.lastRequestAt < 0.05 then
         return
     end
     state.lastRequestAt = now
+
+    if requestedMode ~= "Normal" and requestedMode ~= "Uppercut" and requestedMode ~= "Downslam" then
+        rejectRequest(player, state)
+        return
+    end
 
     if now - state.lastAttack < Config.Combat.AttackCooldown then
         return
