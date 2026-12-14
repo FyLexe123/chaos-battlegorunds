@@ -562,3 +562,18 @@ Additional protections:
 - The Downslam effect position is resolved with a downward world ray that skips character models, so the burst can appear on the ground beneath the target.
 
 This design keeps combo ordering tied to input order while allowing the contact moment to follow animation timing.
+
+
+## 26. Defensive movement prototype
+
+A first defensive movement layer has been added:
+
+- Block is a hold action on F, controller L2, or the generated mobile BLOCK button.
+- The server tracks each player's block state and prevents the blocking player from attacking.
+- Frontal block checks the defender's facing direction toward the attacker and reduces damage and knockback.
+- Attacks from behind are not covered by the frontal block.
+- Dash is bound to Q, controller B, and the generated mobile DASH button.
+- Dash direction is taken from the server-observed Humanoid.MoveDirection, falling back to character facing when stationary.
+- Dash cooldown is checked on the server.
+- The current block is damage mitigation, not a perfect parry or guard-break system. Those remain planned after playtesting and basic balance.
+- Dash currently uses a server-applied impulse; distance and feel must be measured in Studio with actual network ownership and mobile input.
