@@ -65,7 +65,7 @@ require("hitRequestQueued" in server_source,
         "early animation hit markers must be queued, not silently discarded")
 require("initializedPlayers" in server_source and "humanoidStateConnections" in server_source,
         "player/character lifecycle setup must be idempotent and clean up state listeners")
-require('workspace:GetPropertyChangedSignal("CurrentCamera")' in movement_source,
+require('workspace:GetPropertyChangedSignal("CurrentCamera")' in client_sources,
         "sprint FOV must follow replacement CurrentCamera instances")
 require("SupremeWhiffStreak" in client_sources,
         "accepted swings without a target must have a lightweight whiff response")
