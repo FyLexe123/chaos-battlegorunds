@@ -168,7 +168,7 @@ local function createImpactEffect(position: Vector3, combo: number, mode: string
                 "ChaosFinisherSlash",
                 position,
                 color,
-                Enum.Material.Neon
+                Enum.Material.SmoothPlastic
             )
             slash.Size = Vector3.new(0.12, 0.12, 2.1)
             slash.CFrame = CFrame.new(position) * CFrame.Angles(0, math.rad(index * 90), 0)
