@@ -34,6 +34,12 @@ local Config = {
         UppercutInputWindow = 0.26,
         DownslamInputWindow = 0.95,
         InputTimingTolerance = 0.04,
+
+        EffectMaxDistance = 130,
+        NormalCameraShake = 0.055,
+        FinisherCameraShake = 0.11,
+        NormalShakeDuration = 0.10,
+        FinisherShakeDuration = 0.18,
     },
 }
 
