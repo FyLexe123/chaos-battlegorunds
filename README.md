@@ -58,6 +58,7 @@ Supreme Battlegrounds uses familiar battlegrounds genre conventions while keepin
 
 - [HUD specification](docs/SUPREME_BATTLEGROUNDS_UI_SPEC.md)
 - [Combat reference video analysis](docs/REFERENCE_VIDEO_ANALYSIS.md)
+- [The Ordinary — Character 01 design](docs/CHARACTER_01_THE_ORDINARY.md)
 - [Master game design and technical plan](docs/MASTER_GAME_PLAN.md)
 - [Studio test checklist](docs/STUDIO_TEST_CHECKLIST.md)
 - [Animation asset guide](docs/ANIMATION_ASSET_GUIDE.md)
