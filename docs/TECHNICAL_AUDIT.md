@@ -84,3 +84,11 @@ The project validator now checks for the early-hit queue, lifecycle idempotency 
 - The current combat target query still resolves a single direct M1 target. Multi-target ability hit shapes, primary / splash falloff, projectile simulation, counters, and ground-zone validation remain future implementation work.
 - Existing M1 damage values are prototype values, not verified balance values.
 - The current one-hit Ultimate behaviour is a design requirement for a valid primary target, not implemented or tested code.
+
+
+### Final verification for this pass
+- GitHub Actions run: [49393654895](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49393654895)
+- Result: success. Luau compile, project JSON, RemoteEvent and mapping validator, Rojo 7.7.1 build, and artifact upload all completed successfully.
+- Artifact: SupremeBattlegrounds-Roblox-Place, ID 16809886835, 24,180 bytes; SHA-256: 4f4be9f5739d290a836622650b5676734f0139d7b20f6a907c29ecfc808f1cbb.
+- A first regression-validator attempt failed because its test referenced an undefined Python variable. That was a validator defect, not a Luau failure; the variable reference was corrected and the final complete workflow passed.
+- The generated .rbxl is still not confirmed openable / playable by Roblox Studio in this environment.
