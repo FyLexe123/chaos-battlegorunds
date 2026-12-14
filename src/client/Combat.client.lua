@@ -279,18 +279,18 @@ CombatFeedback.OnClientEvent:Connect(function(
     position: Vector3?,
     combo: number,
     mode: string?,
-    comboTimestamp: number?,
-    requestId: number?,
-    targetUserId: number?
+    arg5: number?,
+    arg6: number?
 )
     if kind == "State" then
+        local requestId = arg6
         if not requestId or requestId < latestAckRequestId then
             return
         end
 
         latestAckRequestId = requestId
         confirmedCombo = math.clamp(combo, 0, Config.Combat.ComboCount - 1)
-        confirmedComboAt = if confirmedCombo > 0 then (comboTimestamp or 0) else 0
+        confirmedComboAt = if confirmedCombo > 0 then (arg5 or 0) else 0
 
         for pendingId in pairs(pendingInputs) do
             if pendingId <= requestId then
@@ -312,7 +312,8 @@ CombatFeedback.OnClientEvent:Connect(function(
             createImpactEffect(position, combo, mode or "Normal")
         end
 
-        local attackerUserId = comboTimestamp
+        local attackerUserId = arg5
+        local targetUserId = arg6
         if player.UserId == attackerUserId or player.UserId == targetUserId then
             local intensity = if mode == "Normal"
                 then Config.Combat.NormalCameraShake
@@ -333,8 +334,9 @@ player.CharacterAdded:Connect(function()
     lastComboAt = 0
     confirmedCombo = 0
     confirmedComboAt = 0
-    nextRequestId = 0
-    latestAckRequestId = 0
+    -- Keep request IDs monotonic across respawns so delayed acknowledgements
+    -- from the previous character cannot overwrite the new character's state.
+    latestAckRequestId = nextRequestId
     table.clear(pendingInputs)
 end)
 
