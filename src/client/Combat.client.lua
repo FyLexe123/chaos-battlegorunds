@@ -200,7 +200,17 @@ local function attackAction(
     lastLocalAttack = now
 
     local mode = chooseAttackMode(now)
-    local requestedCombo = if mode == "Normal" then localCombo + 1 else Config.Combat.ComboCount
+    local requestedCombo = if mode == "Normal"
+        then (localCombo % Config.Combat.ComboCount) + 1
+        else Config.Combat.ComboCount
+
+    -- Predict the next local animation immediately; the server acknowledgement below
+    -- reconciles it if the request is rejected or the sequence has expired.
+    localCombo = if mode == "Normal"
+        then requestedCombo % Config.Combat.ComboCount
+        else 0
+    lastComboAt = now
+
     local animationStarted = AnimationController.PlayAttack(requestedCombo, mode, function()
         CombatRequest:FireServer(mode)
     end)
