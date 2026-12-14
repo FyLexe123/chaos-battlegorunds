@@ -76,7 +76,7 @@ The move names below are working labels, not final marketing names. Damage, fram
 **Sequence**
 1. Tell: the character makes a small finger-flick preparation.
 2. Aim: the player briefly aligns a reticle / direction.
-3. Fire: a tiny ordinary object or subtle air-displacement streak travels along the selected direction.
+3. Fire: the character flicks a small coin from a pocket; it travels along the selected direction with a short, restrained motion trail.
 4. Confirm: the server simulates / validates the projectile and registers the first valid target hit once.
 5. Recovery: the character returns to a relaxed stance.
 
