@@ -300,16 +300,17 @@ local function onCombatRequest(player: Player, requestedMode: any, requestId: an
         pendingAttacks[player] = playerPending
     end
 
-    playerPending[requestId] = {
+    local pendingAttack: PendingAttack = {
         character = character,
         mode = requestedMode,
         comboIndex = comboIndex,
         acceptedAt = now,
     }
+    playerPending[requestId] = pendingAttack
 
     task.delay(Config.Combat.HitRequestMaxDelay + 0.15, function()
         local currentPending = pendingAttacks[player]
-        if currentPending then
+        if currentPending and currentPending[requestId] == pendingAttack then
             currentPending[requestId] = nil
         end
     end)
