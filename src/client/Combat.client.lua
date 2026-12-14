@@ -38,6 +38,33 @@ local LOCAL_COOLDOWN = Config.Combat.AttackCooldown
 local shakeStrength = 0
 local shakeUntil = 0
 local blockHighlight: Highlight? = nil
+local characterRequestFloor = 0
+
+local function resetForCharacter()
+    -- Server combat state is recreated on every spawn. Reset the local prediction
+    -- too, and ignore acknowledgements that belong to the previous character.
+    characterRequestFloor = nextRequestId
+    isBlocking = false
+    lastLocalAttack = 0
+    lastJumpAt = -math.huge
+    localCombo = 0
+    lastComboAt = 0
+    confirmedCombo = 0
+    confirmedComboAt = 0
+    table.clear(pendingInputs)
+    shakeStrength = 0
+    shakeUntil = 0
+
+    if blockHighlight then
+        blockHighlight:Destroy()
+        blockHighlight = nil
+    end
+end
+
+player.CharacterAdded:Connect(resetForCharacter)
+if player.Character then
+    resetForCharacter()
+end
 
 UserInputService.JumpRequest:Connect(function()
     lastJumpAt = workspace:GetServerTimeNow()
@@ -374,7 +401,9 @@ CombatFeedback.OnClientEvent:Connect(function(
 )
     if kind == "State" then
         local requestId = arg6
-        if not requestId or requestId <= latestAckRequestId then
+        if not requestId
+            or requestId <= latestAckRequestId
+            or requestId <= characterRequestFloor then
             return
         end
 
