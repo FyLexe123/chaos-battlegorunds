@@ -400,11 +400,35 @@ local function onCombatHitRequest(player: Player, requestId: any)
         groundParams.FilterType = Enum.RaycastFilterType.Exclude
         groundParams.FilterDescendantsInstances = {character, targetModel}
 
-        local groundHit = workspace:Raycast(
-            targetRoot.Position,
-            Vector3.new(0, -120, 0),
-            groundParams
-        )
+        local groundHit: RaycastResult? = nil
+        local rayOrigin = targetRoot.Position
+        local ignoredModels = {character, targetModel}
+
+        -- Skip other character models so the slam effect lands on the floor,
+        -- not on a nearby player's body.
+        for _ = 1, 8 do
+            groundParams.FilterDescendantsInstances = ignoredModels
+            local result = workspace:Raycast(
+                rayOrigin,
+                Vector3.new(0, -120, 0),
+                groundParams
+            )
+
+            if not result then
+                break
+            end
+
+            local hitModel = result.Instance:FindFirstAncestorOfClass("Model")
+            local hitHumanoid = hitModel and hitModel:FindFirstChildOfClass("Humanoid")
+
+            if hitModel and hitHumanoid then
+                table.insert(ignoredModels, hitModel)
+            else
+                groundHit = result
+                break
+            end
+        end
+
         if groundHit then
             impactPosition = groundHit.Position + Vector3.new(0, 0.08, 0)
         end
