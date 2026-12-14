@@ -37,6 +37,7 @@ local pendingInputs: {[number]: {mode: string, inputTime: number}} = {}
 local LOCAL_COOLDOWN = Config.Combat.AttackCooldown
 local shakeStrength = 0
 local shakeUntil = 0
+local blockHighlight: Highlight? = nil
 
 UserInputService.JumpRequest:Connect(function()
     lastJumpAt = workspace:GetServerTimeNow()
@@ -373,11 +374,69 @@ CombatFeedback.OnClientEvent:Connect(function(
 
     if kind == "BlockState" then
         isBlocking = mode == true
+
+        if isBlocking and player.Character then
+            if not blockHighlight then
+                blockHighlight = Instance.new("Highlight")
+                blockHighlight.Name = "ChaosGuardHighlight"
+                blockHighlight.FillColor = Color3.fromRGB(65, 175, 255)
+                blockHighlight.OutlineColor = Color3.fromRGB(160, 225, 255)
+                blockHighlight.FillTransparency = 0.88
+                blockHighlight.OutlineTransparency = 0.12
+                blockHighlight.DepthMode = Enum.HighlightDepthMode.Occluded
+                blockHighlight.Parent = player.Character
+            end
+        elseif blockHighlight then
+            blockHighlight:Destroy()
+            blockHighlight = nil
+        end
         return
     end
 
     if kind == "Dash" then
-        if position then
+        local dashUserId = arg5
+        local dashPlayer = if typeof(dashUserId) == "number"
+            then Players:GetPlayerByUserId(dashUserId)
+            else nil
+        local dashCharacter = dashPlayer and dashPlayer.Character
+        local dashRoot = dashCharacter and dashCharacter:FindFirstChild("HumanoidRootPart")
+
+        if dashRoot and dashRoot:IsA("BasePart") and position then
+            local distance = (dashRoot.Position - position).Magnitude
+            if distance <= Config.Combat.EffectMaxDistance then
+                local top = Instance.new("Attachment")
+                top.Position = Vector3.new(0, 1.0, 0)
+                top.Parent = dashRoot
+
+                local bottom = Instance.new("Attachment")
+                bottom.Position = Vector3.new(0, -1.0, 0)
+                bottom.Parent = dashRoot
+
+                local trail = Instance.new("Trail")
+                trail.Name = "ChaosDashTrail"
+                trail.Attachment0 = top
+                trail.Attachment1 = bottom
+                trail.Color = ColorSequence.new(
+                    Color3.fromRGB(90, 220, 255),
+                    Color3.fromRGB(125, 110, 255)
+                )
+                trail.Transparency = NumberSequence.new({
+                    NumberSequenceKeypoint.new(0, 0.15),
+                    NumberSequenceKeypoint.new(1, 1),
+                })
+                trail.Lifetime = 0.16
+                trail.MinLength = 0.05
+                trail.LightEmission = 0.8
+                trail.FaceCamera = true
+                trail.Parent = dashRoot
+
+                Debris:AddItem(trail, 0.22)
+                Debris:AddItem(top, 0.24)
+                Debris:AddItem(bottom, 0.24)
+            end
+        end
+
+        if dashUserId == player.UserId then
             requestCameraShake(0.035, 0.08)
         end
         return
@@ -410,6 +469,10 @@ end)
 player.CharacterAdded:Connect(function()
     AnimationController.StopAll()
     isBlocking = false
+    if blockHighlight then
+        blockHighlight:Destroy()
+        blockHighlight = nil
+    end
     BlockRequest:FireServer(false)
     lastJumpAt = -math.huge
     lastLocalAttack = 0
