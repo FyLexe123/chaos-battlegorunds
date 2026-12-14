@@ -602,3 +602,18 @@ A first defensive movement layer has been added:
 - The server rechecks that the attacker is still airborne at the actual hit-marker request, not only when the attack intent was first accepted.
 - The hit-marker resolution is cancelled if the attacker has entered block state before contact.
 - The HUD hides Roblox's default health core UI so the custom health bar is the single health display.
+
+
+## 29. Prototype 0.3 snapshot
+
+The repository now has a first end-to-end code path for:
+- M1 intent and marker/fallback hit resolution.
+- Normal finisher, Uppercut, and Downslam.
+- Directional block mitigation.
+- Server-validated dash and short dash trail feedback.
+- Sprint with camera FOV response.
+- Session KOs, deaths, and streaks.
+- Health / combo / guard / match stats HUD.
+- Studio-only greybox and training dummy.
+
+This remains a prototype implementation. It is not a finished Battlegrounds game, and no Studio runtime validation has been completed. Final ability kits, character designs, animations, sounds, production arena, progression, persistent data, match modes, and public release readiness remain open work.
