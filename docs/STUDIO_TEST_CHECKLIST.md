@@ -41,6 +41,8 @@ Run each test with a reset character and a training target placed in front of th
 - [ ] Repeated hit requests for an already-consumed ID do not cause extra damage.
 - [ ] A pending attack expires when no hit request arrives within the configured window.
 - [ ] A stale acknowledgement from before respawn cannot overwrite the new character's combo.
+- [ ] A delayed CombatRequest from an old character is rejected after respawn.
+- [ ] A delayed CombatHitRequest from an old character is rejected after respawn.
 
 ### Uppercut
 
