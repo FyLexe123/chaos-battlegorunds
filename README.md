@@ -19,6 +19,8 @@ An original, mobile-first Roblox battlegrounds project focused on responsive mov
 - Small camera feedback for the attacker and target.
 - Hold-to-block input with server-side frontal damage and knockback reduction.
 - Directional dash with a server-enforced cooldown and mobile button.
+- Session-only KO, Death, and Streak leaderstats.
+- Compact responsive HUD with health, combo status, block status, and match stats.
 - Studio-only greybox arena with a basic training dummy.
 - Animation loader scaffold for M1_1–M1_4, Uppercut, and Downslam; published IDs are still blank.
 
@@ -43,6 +45,7 @@ CHAOS ARENA will use original characters, abilities, animations, maps, visual ef
 - src/server — server-owned gameplay and validation.
 - src/client — input, camera, UI, animation presentation, and local effects.
 - docs — design specifications, technical audit, and build roadmap.
+- src/server/Services — server-side stat and gameplay services.
 
 ## Documentation
 
