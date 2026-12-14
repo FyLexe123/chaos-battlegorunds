@@ -1,6 +1,6 @@
 --!strict
--- Mouse, controller, and mobile combat input with lightweight local impact presentation.
--- Gameplay state and damage remain server-authoritative.
+-- Mouse, controller, and mobile combat input with animation-aware hit timing.
+-- Combo state is predicted locally and reconciled from server acknowledgements.
 
 local Players = game:GetService("Players")
 local ContextActionService = game:GetService("ContextActionService")
@@ -15,6 +15,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local CombatRequest = Remotes:WaitForChild("CombatRequest") :: RemoteEvent
+local CombatHitRequest = Remotes:WaitForChild("CombatHitRequest") :: RemoteEvent
 local CombatFeedback = Remotes:WaitForChild("CombatFeedback") :: RemoteEvent
 local AnimationController = require(script.Parent:WaitForChild("Modules"):WaitForChild("AnimationController"))
 
@@ -23,6 +24,11 @@ local lastLocalAttack = 0
 local lastJumpAt = -math.huge
 local localCombo = 0
 local lastComboAt = 0
+local confirmedCombo = 0
+local confirmedComboAt = 0
+local nextRequestId = 0
+local latestAckRequestId = 0
+local pendingInputs: {[number]: {mode: string, inputTime: number}} = {}
 local LOCAL_COOLDOWN = Config.Combat.AttackCooldown
 local shakeStrength = 0
 local shakeUntil = 0
@@ -70,7 +76,6 @@ local function createImpactEffect(position: Vector3, combo: number, mode: string
         then Color3.fromRGB(255, 220, 125)
         else Color3.fromRGB(115, 205, 255)
 
-    -- Main flash: one short-lived neon pulse.
     local flash = newEffectPart("ChaosImpactFlash", position, color, Enum.Material.Neon)
     flash.Shape = Enum.PartType.Ball
     flash.Size = Vector3.new(0.35, 0.35, 0.35)
@@ -81,7 +86,6 @@ local function createImpactEffect(position: Vector3, combo: number, mode: string
     })
 
     if mode == "Uppercut" then
-        -- Three rising energy slashes make the launch direction readable.
         for index = -1, 1 do
             local slash = newEffectPart(
                 "ChaosUppercutSlash",
@@ -97,7 +101,6 @@ local function createImpactEffect(position: Vector3, combo: number, mode: string
             })
         end
     elseif mode == "Downslam" then
-        -- A compact ground burst with four outward spokes; intentionally low part count.
         local groundPosition = position + Vector3.new(0, -2.1, 0)
         for index = 0, 3 do
             local angle = math.rad(index * 45)
@@ -115,7 +118,6 @@ local function createImpactEffect(position: Vector3, combo: number, mode: string
             })
         end
     elseif combo == Config.Combat.ComboCount then
-        -- The grounded M1 finisher receives a slightly wider cross-shaped flash.
         for index = 0, 1 do
             local slash = newEffectPart(
                 "ChaosFinisherSlash",
@@ -161,10 +163,41 @@ RunService:BindToRenderStep(
     end
 )
 
-local function chooseAttackMode(now: number): string
-    if now - lastComboAt > Config.Combat.ComboResetTime then
-        localCombo = 0
+local function rebuildPredictedCombo(now: number)
+    local predictedCombo = confirmedCombo
+    local comboTime = confirmedComboAt
+    local requestIds = {}
+
+    for requestId in pairs(pendingInputs) do
+        table.insert(requestIds, requestId)
     end
+    table.sort(requestIds)
+
+    for _, requestId in ipairs(requestIds) do
+        local pending = pendingInputs[requestId]
+        if comboTime > 0 and pending.inputTime - comboTime > Config.Combat.ComboResetTime then
+            predictedCombo = 0
+        end
+
+        if pending.mode == "Normal" then
+            predictedCombo = (predictedCombo + 1) % Config.Combat.ComboCount
+        else
+            predictedCombo = 0
+        end
+
+        comboTime = pending.inputTime
+    end
+
+    if comboTime > 0 and now - comboTime > Config.Combat.ComboResetTime then
+        predictedCombo = 0
+    end
+
+    localCombo = predictedCombo
+    lastComboAt = comboTime
+end
+
+local function chooseAttackMode(now: number): string
+    rebuildPredictedCombo(now)
 
     if localCombo ~= Config.Combat.ComboCount - 1 then
         return "Normal"
@@ -197,27 +230,34 @@ local function attackAction(
         return Enum.ContextActionResult.Sink
     end
 
-    lastLocalAttack = now
-
     local mode = chooseAttackMode(now)
+    local comboBeforeAttack = localCombo
     local requestedCombo = if mode == "Normal"
-        then (localCombo % Config.Combat.ComboCount) + 1
+        then (comboBeforeAttack % Config.Combat.ComboCount) + 1
         else Config.Combat.ComboCount
 
-    -- Predict the next local animation immediately; the server acknowledgement below
-    -- reconciles it if the request is rejected or the sequence has expired.
-    localCombo = if mode == "Normal"
-        then requestedCombo % Config.Combat.ComboCount
-        else 0
-    lastComboAt = now
+    nextRequestId += 1
+    local requestId = nextRequestId
+    pendingInputs[requestId] = {
+        mode = mode,
+        inputTime = now,
+    }
+
+    lastLocalAttack = now
+    rebuildPredictedCombo(now)
+
+    -- Register combo intent immediately so server order follows player input.
+    -- Actual contact is resolved by the separate hit request at the animation marker.
+    CombatRequest:FireServer(mode, requestId)
 
     local animationStarted = AnimationController.PlayAttack(requestedCombo, mode, function()
-        CombatRequest:FireServer(mode)
+        CombatHitRequest:FireServer(requestId)
     end)
 
-    -- Until animation IDs are published, keep the prototype playable with immediate input.
     if not animationStarted then
-        CombatRequest:FireServer(mode)
+        task.delay(Config.Combat.FallbackHitDelay, function()
+            CombatHitRequest:FireServer(requestId)
+        end)
     end
 
     return Enum.ContextActionResult.Sink
@@ -239,15 +279,26 @@ CombatFeedback.OnClientEvent:Connect(function(
     position: Vector3?,
     combo: number,
     mode: string?,
-    attackerUserId: number?,
-    targetUserId: number?,
-    serverTime: number?
+    comboTimestamp: number?,
+    requestId: number?,
+    targetUserId: number?
 )
     if kind == "State" then
-        localCombo = math.clamp(combo, 0, Config.Combat.ComboCount - 1)
-        lastComboAt = if localCombo > 0
-            then (serverTime or workspace:GetServerTimeNow())
-            else 0
+        if not requestId or requestId < latestAckRequestId then
+            return
+        end
+
+        latestAckRequestId = requestId
+        confirmedCombo = math.clamp(combo, 0, Config.Combat.ComboCount - 1)
+        confirmedComboAt = if confirmedCombo > 0 then (comboTimestamp or 0) else 0
+
+        for pendingId in pairs(pendingInputs) do
+            if pendingId <= requestId then
+                pendingInputs[pendingId] = nil
+            end
+        end
+
+        rebuildPredictedCombo(workspace:GetServerTimeNow())
         return
     end
 
@@ -261,6 +312,7 @@ CombatFeedback.OnClientEvent:Connect(function(
             createImpactEffect(position, combo, mode or "Normal")
         end
 
+        local attackerUserId = comboTimestamp
         if player.UserId == attackerUserId or player.UserId == targetUserId then
             local intensity = if mode == "Normal"
                 then Config.Combat.NormalCameraShake
@@ -279,6 +331,11 @@ player.CharacterAdded:Connect(function()
     lastLocalAttack = 0
     localCombo = 0
     lastComboAt = 0
+    confirmedCombo = 0
+    confirmedComboAt = 0
+    nextRequestId = 0
+    latestAckRequestId = 0
+    table.clear(pendingInputs)
 end)
 
-print("[CHAOS ARENA] Combat input, impact VFX, and local camera feedback initialized.")
+print("[CHAOS ARENA] Two-phase combat input, animations, and impact presentation initialized.")
