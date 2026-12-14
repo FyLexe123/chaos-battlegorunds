@@ -241,6 +241,10 @@ local function attackAction(
         return Enum.ContextActionResult.Sink
     end
 
+    if isBlocking then
+        return Enum.ContextActionResult.Sink
+    end
+
     local now = workspace:GetServerTimeNow()
     if now - lastLocalAttack < LOCAL_COOLDOWN then
         return Enum.ContextActionResult.Sink
@@ -368,7 +372,7 @@ CombatFeedback.OnClientEvent:Connect(function(
     end
 
     if kind == "BlockState" then
-        isBlocking = arg5 == true
+        isBlocking = mode == true
         return
     end
 
