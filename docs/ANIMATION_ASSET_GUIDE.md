@@ -4,15 +4,16 @@ This document is the handoff for the first animation-production session in Roblo
 
 ## Rig and ownership
 
-- **R6 only.** The experience uses the standard six-part R6 rig for every selectable character, NPC, animation, reaction, ability, Ultimate, and emote.
+- **R6 only.** Each player uses their own Roblox account avatar appearance on the standard six-part R6 character rig. Moveset selection must not swap the player into a separate custom avatar model.
 - Create and publish every animation on a standard R6 rig. R15 assets are incompatible with this project and must not be produced.
+- Verify user-created avatar clothing, accessories, body proportions, and scaling against R6 compatibility in Studio; do not promise exact support for R15-only avatar features.
 - Keep poses readable with R6's simpler joints; communicate action through silhouette, root movement, timing, and external effects.
 - Publish animations under the experience owner's account or group that owns the game, so the experience can load them.
 - Do not paste animation IDs from unrelated assets or another creator's private work.
 
 ## Required first-character animation list
 
-The Ordinary is one selectable roster character, not a universal player avatar. Create these assets for The Ordinary's R6 model. Each additional roster character receives its own R6 animation set.
+The Ordinary is one selectable moveset, not a separate player avatar. Create these assets for a standard R6 player avatar using The Ordinary moveset. Each additional moveset receives its own R6-compatible combat animation set.
 
 ### Locomotion
 - Idle
