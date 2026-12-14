@@ -24,7 +24,7 @@ local lastComboAt = 0
 local LOCAL_COOLDOWN = Config.Combat.AttackCooldown
 
 UserInputService.JumpRequest:Connect(function()
-    lastJumpAt = os.clock()
+    lastJumpAt = workspace:GetServerTimeNow()
 end)
 
 local function createHitFlash(position: Vector3, combo: number, mode: string)
@@ -91,7 +91,7 @@ local function attackAction(
         return Enum.ContextActionResult.Sink
     end
 
-    local now = os.clock()
+    local now = workspace:GetServerTimeNow()
     if now - lastLocalAttack < LOCAL_COOLDOWN then
         return Enum.ContextActionResult.Sink
     end
@@ -118,12 +118,15 @@ CombatFeedback.OnClientEvent:Connect(function(
     kind: string,
     position: Vector3?,
     combo: number,
-    mode: string?
+    mode: string?,
+    serverTime: number?
 )
     if kind == "State" then
         -- Keep the client combo display/input decision aligned with the server.
         localCombo = math.clamp(combo, 0, Config.Combat.ComboCount - 1)
-        lastComboAt = if localCombo > 0 then os.clock() else 0
+        lastComboAt = if localCombo > 0
+            then (serverTime or workspace:GetServerTimeNow())
+            else 0
         return
     end
 
