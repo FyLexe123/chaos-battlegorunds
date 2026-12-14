@@ -29,6 +29,8 @@ local function getOrCreateRemote(name: string): RemoteEvent
 end
 
 local SprintRequest = getOrCreateRemote("SprintRequest")
+local BlockRequest = getOrCreateRemote("BlockRequest")
+local DashRequest = getOrCreateRemote("DashRequest")
 local CombatRequest = getOrCreateRemote("CombatRequest")
 local CombatHitRequest = getOrCreateRemote("CombatHitRequest")
 local CombatFeedback = getOrCreateRemote("CombatFeedback")
@@ -41,6 +43,9 @@ type CombatState = {
     lastComboHitAt: number,
     lastRequestAt: number,
     lastRequestId: number,
+    isBlocking: boolean,
+    lastBlockRequestAt: number,
+    lastDashAt: number,
 }
 
 type PendingAttack = {
@@ -63,6 +68,9 @@ local function newCombatState(): CombatState
         lastComboHitAt = 0,
         lastRequestAt = 0,
         lastRequestId = 0,
+        isBlocking = false,
+        lastBlockRequestAt = 0,
+        lastDashAt = -math.huge,
     }
 end
 
@@ -101,6 +109,54 @@ SprintRequest.OnServerEvent:Connect(function(player: Player, isSprinting: any)
     if now - (lastSprintRequest[player] or 0) < 0.08 then return end
     lastSprintRequest[player] = now
     applyWalkSpeed(player, isSprinting)
+end)
+
+BlockRequest.OnServerEvent:Connect(function(player: Player, enabled: any)
+    if typeof(enabled) ~= "boolean" then return end
+
+    local state = combatState[player]
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    if not state or not humanoid or humanoid.Health <= 0 then return end
+
+    local now = workspace:GetServerTimeNow()
+    if now - state.lastBlockRequestAt < 0.06 then return end
+    state.lastBlockRequestAt = now
+
+    state.isBlocking = enabled
+    CombatFeedback:FireClient(player, "BlockState", nil, 0, enabled)
+end)
+
+DashRequest.OnServerEvent:Connect(function(player: Player)
+    local state = combatState[player]
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local root = character and character:FindFirstChild("HumanoidRootPart")
+
+    if not state or not humanoid or humanoid.Health <= 0
+        or not root or not root:IsA("BasePart") or state.isBlocking then
+        return
+    end
+
+    local now = workspace:GetServerTimeNow()
+    if now - state.lastDashAt < Config.Movement.DashCooldown then
+        return
+    end
+    state.lastDashAt = now
+
+    local moveDirection = humanoid.MoveDirection
+    local horizontal = Vector3.new(moveDirection.X, 0, moveDirection.Z)
+
+    if horizontal.Magnitude < 0.05 then
+        local look = root.CFrame.LookVector
+        horizontal = Vector3.new(look.X, 0, look.Z)
+    end
+
+    if horizontal.Magnitude < 0.05 then return end
+    local direction = horizontal.Unit
+
+    root:ApplyImpulse(direction * root.AssemblyMass * Config.Movement.DashImpulse)
+    CombatFeedback:FireClient(player, "Dash", root.Position)
 end)
 
 local function isAirborne(humanoid: Humanoid): boolean
@@ -231,6 +287,11 @@ local function onCombatRequest(player: Player, requestedMode: any, requestId: an
         return
     end
 
+    if state.isBlocking then
+        rejectRequest(player, state, requestId)
+        return
+    end
+
     if now - state.lastAttack < Config.Combat.AttackCooldown then
         rejectRequest(player, state, requestId)
         return
@@ -354,9 +415,27 @@ local function onCombatHitRequest(player: Player, requestId: any)
         damage = Config.Combat.DownslamDamage
     end
 
+    local targetModel = targetHumanoid.Parent
+    local targetPlayer = if targetModel and targetModel:IsA("Model")
+        then Players:GetPlayerFromCharacter(targetModel)
+        else nil
+    local targetState = targetPlayer and combatState[targetPlayer]
+    local attackerRoot = character:FindFirstChild("HumanoidRootPart")
+    local wasBlocked = false
+
+    if targetState and targetState.isBlocking and targetRoot and attackerRoot
+        and attackerRoot:IsA("BasePart") then
+        local towardAttacker = attackerRoot.Position - targetRoot.Position
+        if towardAttacker.Magnitude > 0.01
+            and targetRoot.CFrame.LookVector:Dot(towardAttacker.Unit) >= Config.Combat.MinimumBlockFacingDot then
+            wasBlocked = true
+            damage = math.max(1, math.floor(damage * Config.Combat.BlockedDamageMultiplier))
+        end
+    end
+
     targetHumanoid:TakeDamage(damage)
 
-    local attackerRoot = character:FindFirstChild("HumanoidRootPart")
+    attackerRoot = character:FindFirstChild("HumanoidRootPart")
     if attackerRoot and attackerRoot:IsA("BasePart") then
         local offset = targetRoot.Position - attackerRoot.Position
         local direction = if offset.Magnitude > 0.01
@@ -386,13 +465,11 @@ local function onCombatHitRequest(player: Player, requestId: any)
             ) * targetRoot.AssemblyMass
         end
 
+        if wasBlocked then
+            impulse *= Config.Combat.BlockedKnockbackMultiplier
+        end
         targetRoot:ApplyImpulse(impulse)
     end
-
-    local targetModel = targetHumanoid.Parent
-    local targetPlayer = if targetModel and targetModel:IsA("Model")
-        then Players:GetPlayerFromCharacter(targetModel)
-        else nil
 
     local impactPosition = targetRoot.Position
     if pending.mode == "Downslam" and targetModel and targetModel:IsA("Model") then
@@ -440,7 +517,8 @@ local function onCombatHitRequest(player: Player, requestId: any)
         pending.comboIndex,
         pending.mode,
         player.UserId,
-        if targetPlayer then targetPlayer.UserId else 0
+        if targetPlayer then targetPlayer.UserId else 0,
+        wasBlocked
     )
 end
 
