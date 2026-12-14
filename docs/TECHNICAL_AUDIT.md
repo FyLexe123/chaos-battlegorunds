@@ -99,7 +99,27 @@ The project validator now checks for the early-hit queue, lifecycle idempotency 
 - Initial design correction (superseded by Round 7): The Ordinary was recorded as a selectable character. The clarified requirement is that each player keeps their own Roblox account avatar; The Ordinary is a moveset, not a replacement avatar.
 - Established R6 as the hard rig standard for all characters, NPCs, animation assets, combat, abilities, Ultimates, and emotes.
 - Added a mandatory opponent-readable counter tell and active cue to Not Now. The cue must be replicated / visible to nearby opponents and match the server's active counter window.
-- Added acceptance requirements for two players choosing different characters, R6 respawn persistence, opponent-side counter readability, and mobile visibility.
+- The initial checklist wording about choosing different characters is superseded by Round 7: tests now require different movesets while each client retains its own Roblox avatar appearance.
 
 ### Technical caveat
 The current source has not yet implemented a moveset-selection service. Roblox experience Avatar Type must be set to R6 in Studio / experience settings and verified at runtime. The Rojo build and Luau compile do not establish this. The player-avatar appearance loading path must be tested with the R6 rig; do not replace the player's Roblox avatar with a separate custom model.
+
+
+## Round 7 — Player-owned Roblox avatars; movesets, not replacement characters — 2026-12-15
+
+### Corrected product contract
+- Each player uses the Roblox avatar they personally designed and equipped on their Roblox account.
+- The Ordinary and the second Early Access option are **movesets / fighting styles**, not separate character bodies or avatar morphs.
+- Moveset selection changes abilities, Ultimate kit, combat animations, and effects only. It must not replace the player's avatar appearance.
+- Multiple players may select the same moveset; selection is independent per player.
+- The experience remains R6-only. The player's own avatar appearance must load on the R6 rig, with compatibility limitations for R15-only body proportions, layered clothing, and accessories explicitly tested.
+
+### Documentation updated
+- `docs/MASTER_GAME_PLAN.md`: added the authoritative avatar-ownership and moveset-selection contract; removed custom character spawning from the next-step engineering path.
+- `docs/CHARACTER_01_THE_ORDINARY.md`: The Ordinary is now explicitly a moveset, not a separate avatar.
+- `docs/SUPREME_BATTLEGROUNDS_UI_SPEC.md`: the Character panel is defined as a moveset picker.
+- `docs/ANIMATION_ASSET_GUIDE.md`: animation production is based on each player's R6 avatar using a selected moveset.
+- `docs/STUDIO_TEST_CHECKLIST.md`: two-client tests now verify different movesets while preserving both players' own Roblox avatars.
+
+### Implementation status
+The current source still has no moveset-selection service or connected picker. No custom avatar replacement pipeline should be built. Next code work is a server-authoritative, allowlisted moveset selection layer that leaves Roblox's normal player-character appearance pipeline intact. Roblox experience Avatar Type must still be set to R6 in Studio and verified on actual spawned avatars. No Studio runtime test has been performed.
