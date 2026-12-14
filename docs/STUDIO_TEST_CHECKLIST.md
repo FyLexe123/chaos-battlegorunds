@@ -33,6 +33,15 @@ Run each test with a reset character and a training target placed in front of th
 - [ ] Waiting longer than ComboResetTime resets the next attack to M1 #1.
 - [ ] Attacking faster than AttackCooldown does not create extra hits.
 
+### Two-phase request integrity
+
+- [ ] Each attack intent receives one sequence ID.
+- [ ] A valid intent updates combo state before the hit marker is reached.
+- [ ] The matching CombatHitRequest can resolve that pending attack only once.
+- [ ] Repeated hit requests for an already-consumed ID do not cause extra damage.
+- [ ] A pending attack expires when no hit request arrives within the configured window.
+- [ ] A stale acknowledgement from before respawn cannot overwrite the new character's combo.
+
 ### Uppercut
 
 - [ ] Complete three M1 inputs.
