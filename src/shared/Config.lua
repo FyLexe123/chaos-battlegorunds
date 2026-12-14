@@ -9,6 +9,8 @@ local Config = {
         SprintFov = 78,
         DefaultFov = 70,
         FovTweenTime = 0.18,
+        DashCooldown = 1.15,
+        DashImpulse = 48,
     },
 
     Animations = {
@@ -55,6 +57,9 @@ local Config = {
         FinisherCameraShake = 0.11,
         NormalShakeDuration = 0.10,
         FinisherShakeDuration = 0.18,
+        BlockedDamageMultiplier = 0.18,
+        BlockedKnockbackMultiplier = 0.16,
+        MinimumBlockFacingDot = 0.12,
     },
 }
 
