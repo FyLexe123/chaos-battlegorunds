@@ -43,6 +43,7 @@ CHAOS ARENA will use original characters, abilities, animations, maps, visual ef
 
 - [Master game design and technical plan](docs/MASTER_GAME_PLAN.md)
 - [Studio test checklist](docs/STUDIO_TEST_CHECKLIST.md)
+- [Animation asset guide](docs/ANIMATION_ASSET_GUIDE.md)
 
 ## Development
 
