@@ -96,10 +96,10 @@ The project validator now checks for the early-hit queue, lifecycle idempotency 
 
 ## Round 6 — Roster selection, R6, and counter telegraph correction — 2026-12-14
 
-- Corrected the design model: The Ordinary is a selectable roster character, not a fixed avatar for all players. Each player chooses and spawns their own character independently.
+- Initial design correction (superseded by Round 7): The Ordinary was recorded as a selectable character. The clarified requirement is that each player keeps their own Roblox account avatar; The Ordinary is a moveset, not a replacement avatar.
 - Established R6 as the hard rig standard for all characters, NPCs, animation assets, combat, abilities, Ultimates, and emotes.
 - Added a mandatory opponent-readable counter tell and active cue to Not Now. The cue must be replicated / visible to nearby opponents and match the server's active counter window.
 - Added acceptance requirements for two players choosing different characters, R6 respawn persistence, opponent-side counter readability, and mobile visibility.
 
 ### Technical caveat
-The current source has not yet implemented a character-selection service or a guaranteed R6 spawn pipeline. Roblox experience Avatar Type must be set to R6 in Studio / experience settings and verified at runtime. The Rojo build and Luau compile do not establish this. The current prototype should be audited for R15 assumptions before production animation work.
+The current source has not yet implemented a moveset-selection service. Roblox experience Avatar Type must be set to R6 in Studio / experience settings and verified at runtime. The Rojo build and Luau compile do not establish this. The player-avatar appearance loading path must be tested with the R6 rig; do not replace the player's Roblox avatar with a separate custom model.
