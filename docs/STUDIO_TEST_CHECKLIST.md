@@ -4,13 +4,16 @@ This checklist is for the first real runtime verification. Passing a code review
 
 ## Before starting
 
-### R6 and player-selected character tests
+### R6 avatar and moveset tests
 - [ ] In Roblox experience settings, Avatar Type is set to R6.
 - [ ] Every spawned player has Humanoid.RigType == Enum.HumanoidRigType.R6.
-- [ ] The Ordinary is selectable from the roster; it is not forced on all players.
-- [ ] Two clients can select different roster characters and see the correct independent character models.
-- [ ] A player's selected character persists through respawn and is revalidated by the server.
-- [ ] No character selection request can spawn an unowned / unapproved model or bypass the roster / gamepass rules.
+- [ ] Each player spawns with the Roblox avatar they created and equipped on their own account; the game does not replace it with a fixed character model.
+- [ ] Test several avatar outfits, accessories, body proportions, and scaling options for R6 compatibility; document any unsupported R15-only appearance features.
+- [ ] The Ordinary is selectable as a moveset; it does not replace the player's avatar appearance.
+- [ ] Two clients can use different movesets while both retain their own Roblox avatar appearance.
+- [ ] A player's selected moveset persists through respawn and is revalidated by the server.
+- [ ] Multiple players can select the same moveset unless a later game rule explicitly says otherwise.
+- [ ] No moveset selection request can bypass the roster / gamepass entitlement rules.
 
 - [ ] Open the Rojo project in Roblox Studio.
 - [ ] Confirm ReplicatedStorage/Shared/Config exists.
