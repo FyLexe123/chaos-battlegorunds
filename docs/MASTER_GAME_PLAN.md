@@ -804,3 +804,32 @@ The project remains between the combat-foundation prototype and first-character 
 6. Validate one complete ability at a time with a training dummy, then two real clients, then touch controls.
 7. Only after The Ordinary passes the acceptance gates, start the second character and Gamepass work.
 
+
+
+## 36. Character 01 design pass — The Ordinary — 2026-12-14
+
+A full design draft is now documented in [docs/CHARACTER_01_THE_ORDINARY.md](CHARACTER_01_THE_ORDINARY.md).
+
+### Identity direction
+- The first reference character was identified by the user as Saitama. The adopted lesson is the contrast between an ordinary everyday appearance and unexpectedly powerful results.
+- The Ordinary will be an original civilian-looking character, not a Saitama recreation. Do not copy the recognizable bald / yellow suit / red glove / cape combination, name, logos, signature moves, or exact animation routes.
+- Proposed look: muted everyday clothing, ordinary proportions, natural hair, neutral expression, relaxed posture; no superhero costume, aura, glowing body parts, or persistent power particles.
+- Normal M1 remains standard damage and ordinary third-person camera behaviour.
+
+### Proposed normal kit v1
+The four working concepts deliberately use four different gameplay verbs:
+1. **Passing By:** short, steerable rush into a single-target shoulder contact; miss has a punishable recovery.
+2. **Loose Change:** deliberate aim and a small projectile / debris flick; one target, no automatic explosion, and a real miss.
+3. **Not Now:** short reactive counter against explicitly eligible direct attacks; can be baited and does not universally reflect every attack.
+4. **Just a Step:** finite radial ground-plane pulse; nearby players can be affected, each target is processed once, and the displayed ground ring must match server hit geometry.
+
+Names and tunable values remain draft labels until animation, balance, and Studio testing. These moves are proposals for review, not a claim that the code already implements them.
+
+### Animation and implementation requirements
+- Normal abilities use no cinematic camera; presentation is restrained and character-led.
+- Expand the current single Hit animation marker contract with move-specific tell / catch / release / impact / recovery markers where needed.
+- Implement a server-owned ability state, per-move hit geometry, projectile validation, counter windows, ground-plane area checks, and per-attack hit ledgers.
+- Test each ability independently before connecting the full kit.
+
+### Current phase update
+The Ordinary's design v1 sheet exists. The next implementation gate is a focused source-level debugging pass and then building the reusable, server-authoritative ability framework. Do not claim the character is playable until animation assets, move logic, and Studio multiplayer / mobile acceptance tests pass.
