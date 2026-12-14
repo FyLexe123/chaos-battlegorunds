@@ -36,12 +36,12 @@ The latest recorded GitHub Actions run is expected to perform:
 3. Parse `default.project.json`.
 4. Validate Rojo mappings and client/server RemoteEvent contracts.
 
-A successful Actions run proves these automated checks passed. It does not prove that Roblox Studio can load the place or that the game behaves correctly at runtime.
+A successful Actions run proves the Luau compilation, project checks, Rojo place build, and artifact upload passed. It does not prove that Roblox Studio can load the place or that the game behaves correctly at runtime.
 
 ## Outstanding risks — do not mark as shipped
 
-- No `.rbxl` or `.rbxlx` place file has been built yet.
-- No Rojo CLI build has been performed or verified.
+- A `.rbxl` place file is now built by GitHub Actions with pinned Rojo 7.7.1 and uploaded as the `SupremeBattlegrounds-Roblox-Place` artifact (30-day retention).
+- The generated place artifact has not yet been opened or play-tested in Roblox Studio.
 - Roblox Studio runtime tests have not been performed.
 - Mobile touch controls and the bottom-right ability row must be checked together on real phone aspect ratios; default Roblox touch controls may compete for screen space.
 - The server currently accepts hit requests after a small minimum delay, but the final server-side hit timing must be calibrated against authored animation timings before release. Client animation markers must not be treated as a security boundary.
