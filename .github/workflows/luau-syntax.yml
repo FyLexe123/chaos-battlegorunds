@@ -36,3 +36,6 @@ jobs:
 
       - name: Validate Rojo project JSON
         run: python -m json.tool default.project.json > /dev/null
+
+      - name: Validate Rojo mappings and RemoteEvent contracts
+        run: python tools/validate_project.py
