@@ -57,3 +57,30 @@ A successful Actions run proves the Luau compilation, project checks, Rojo place
 ## Audit policy
 
 Do not describe a feature as complete because its source file exists. A feature is complete only after its automated checks pass and its required Roblox Studio runtime scenarios have been exercised.
+
+
+## Round 5 — First-character design and source-level debugging — 2026-12-14
+
+### Design record
+- Added docs/CHARACTER_01_THE_ORDINARY.md with a complete proposed v1 identity and four distinct normal ability concepts.
+- Kept the reference's ordinary-person / effortless-power contrast, but excluded copied Saitama costume, name, logos, signature moves, and exact animation routes.
+- Kept the Ultimate activation animation separate from Ultimate attack / finisher animations.
+- The character is still a design draft; it has no published rig, animation assets, or complete ability runtime.
+
+### Source-level issues found and corrected
+1. **Early animation marker timing:** the server previously ignored a hit request that arrived before HitRequestMinDelay. The client sent the marker only once, so an unusually early marker could be lost. The server now queues one delayed resolution for that pending attack and prevents duplicate queued resolution.
+2. **Player initialization race:** PlayerAdded and the initial GetPlayers() pass could overlap. Added an idempotency guard so stats and CharacterAdded connections are not initialized twice.
+3. **Character listener lifecycle:** old Humanoid StateChanged connections are now disconnected when a new character appears and cleaned up when the player leaves. The server also verifies the character is still current after waiting for its Humanoid.
+4. **Camera replacement:** the movement controller previously captured CurrentCamera once. Sprint FOV now resolves the active camera at the time of the change and reapplies when CurrentCamera is replaced.
+5. **Whiff feedback:** the server already emitted a Swing event on a miss, but the client ignored it. The client now shows a short, subdued, non-damaging whiff streak.
+6. **Ordinary visual direction:** generic normal-hit feedback previously used bright cyan / orange / yellow neon. It has been changed to restrained neutral contact / dust-toned feedback for the first character direction.
+
+### Automated regression checks
+The project validator now checks for the early-hit queue, lifecycle idempotency / cleanup, CurrentCamera replacement handling, whiff feedback, and presence of the first-character design contract. GitHub Actions Luau compilation and Rojo build remain required after this commit.
+
+### Remaining known limitations
+- No Roblox Studio runtime is available in this development environment, so these changes have not been play-tested.
+- The four normal abilities and Ultimate abilities are design proposals only; no ability service / cooldown / target validation has been implemented.
+- The current combat target query still resolves a single direct M1 target. Multi-target ability hit shapes, primary / splash falloff, projectile simulation, counters, and ground-zone validation remain future implementation work.
+- Existing M1 damage values are prototype values, not verified balance values.
+- The current one-hit Ultimate behaviour is a design requirement for a valid primary target, not implemented or tested code.
