@@ -503,3 +503,19 @@ The following code changes have been committed to the repository:
 ### Next acceptance gate
 
 Follow docs/STUDIO_TEST_CHECKLIST.md. The combat core is not considered stable until the normal chain, aerial finishers, invalid-input rejection, line-of-sight checks, two-client replication, and touch controls pass in Studio.
+
+
+## 22. Impact presentation pass
+
+A first presentation pass has been added to the client:
+
+- Normal hits create a compact impact pulse.
+- Uppercut creates a short upward set of energy slashes.
+- Downslam creates a low-part-count radial ground burst.
+- The grounded fourth M1 receives a wider finishing flash.
+- Confirmed hit feedback includes attacker and player-target identities.
+- Impact effects are distance-culled on each client.
+- Camera shake is limited to the attacker and player target, with separate normal/finisher tuning.
+- Effect range and camera intensity/duration live in shared configuration.
+
+This is deliberately a lightweight placeholder VFX pass, not the final art direction. It has not been measured in Studio or on a phone. Replace or refine it after profiling and after the reference-image art direction is available.
