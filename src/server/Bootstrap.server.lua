@@ -30,6 +30,8 @@ type CombatState = {
     lastAttack: number,
     lastCombo: number,
     lastJumpAt: number,
+    lastComboHitAt: number,
+    lastRequestAt: number,
 }
 
 local combatState: {[Player]: CombatState} = {}
@@ -41,11 +43,20 @@ local function newCombatState(): CombatState
         lastAttack = 0,
         lastCombo = 0,
         lastJumpAt = -math.huge,
+        lastComboHitAt = 0,
+        lastRequestAt = 0,
     }
 end
 
 local function sendState(player: Player, state: CombatState, status: string)
-    CombatFeedback:FireClient(player, "State", nil, state.combo, status)
+    CombatFeedback:FireClient(
+        player,
+        "State",
+        nil,
+        state.combo,
+        status,
+        workspace:GetServerTimeNow()
+    )
 end
 
 local function rejectRequest(player: Player, state: CombatState)
@@ -177,13 +188,21 @@ local function onCombatRequest(player: Player, requestedMode: any)
         combatState[player] = state
     end
 
-    local now = os.clock()
+    local now = workspace:GetServerTimeNow()
+
+    -- Cheap per-request throttle also covers malformed or rejected requests.
+    if now - state.lastRequestAt < 0.05 then
+        return
+    end
+    state.lastRequestAt = now
+
     if now - state.lastAttack < Config.Combat.AttackCooldown then
         return
     end
 
     if now - state.lastCombo > Config.Combat.ComboResetTime then
         state.combo = 0
+        state.lastComboHitAt = 0
     end
 
     local character = player.Character
@@ -196,7 +215,9 @@ local function onCombatRequest(player: Player, requestedMode: any)
     local comboIndex: number
 
     if requestedMode == "Uppercut" or requestedMode == "Downslam" then
-        if state.combo ~= Config.Combat.ComboCount - 1 or not isAirborne(ownHumanoid) then
+        if state.combo ~= Config.Combat.ComboCount - 1
+            or not isAirborne(ownHumanoid)
+            or state.lastJumpAt <= state.lastComboHitAt then
             rejectRequest(player, state)
             return
         end
@@ -220,12 +241,15 @@ local function onCombatRequest(player: Player, requestedMode: any)
 
         comboIndex = Config.Combat.ComboCount
         state.combo = 0
+        state.lastComboHitAt = 0
     else
         comboIndex = state.combo + 1
         if comboIndex >= Config.Combat.ComboCount then
             state.combo = 0
+            state.lastComboHitAt = 0
         else
             state.combo = comboIndex
+            state.lastComboHitAt = now
         end
     end
 
@@ -301,7 +325,7 @@ local function onCharacterAdded(player: Player, character: Model)
         if newState == Enum.HumanoidStateType.Jumping then
             local currentState = combatState[player]
             if currentState then
-                currentState.lastJumpAt = os.clock()
+                currentState.lastJumpAt = workspace:GetServerTimeNow()
             end
         end
     end)
