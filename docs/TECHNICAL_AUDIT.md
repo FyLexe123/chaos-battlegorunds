@@ -87,8 +87,8 @@ The project validator now checks for the early-hit queue, lifecycle idempotency 
 
 
 ### Final verification for this pass
-- Latest full GitHub Actions run: [49393915592](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49393915592)
+- Code and regression validation run for the source-debug pass: [49393915592](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49393915592)
 - Result: success. Luau compile, project JSON, RemoteEvent / mapping / regression validator, Rojo 7.7.1 build, and artifact upload all completed successfully.
 - Latest artifact: SupremeBattlegrounds-Roblox-Place, ID 16808353750, 24,170 bytes; SHA-256: 068d531ee2659590b41fed928bd6dcda10dba60cff39ae06cd59ba2f2d1a5872.
 - A first regression-validator attempt failed because its test referenced an undefined Python variable. That was a validator defect, not a Luau failure; the variable reference was corrected and the final complete workflow passed.
-- The generated .rbxl is still not confirmed openable / playable by Roblox Studio in this environment.
+- A later documentation-synchronized run [49394057127](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49394057127) also completed successfully on the updated main branch. The generated .rbxl is still not confirmed openable / playable by Roblox Studio in this environment.
