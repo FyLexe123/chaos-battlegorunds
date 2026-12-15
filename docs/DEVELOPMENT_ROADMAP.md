@@ -1,6 +1,6 @@
 # Supreme Battlegrounds — Development Roadmap
 
-> Status: Phase 1 architecture design prepared; implementation not yet accepted  
+> Status: Phase 0/1 gates remain open; Phase 2 greybox implementation and CI artifacts are ready for Studio verification  
 > Project baseline: Vanilla Roblox R6 place  
 > Last reviewed: 2026-12-15  
 > Rule: Do not start the next phase until the current phase's exit criteria are met.
@@ -120,6 +120,8 @@ Exit criteria:
 - Multi-client movement around the entire greybox works.
 - Spawn and respawn checks pass.
 - Arena dimensions and spawn rules are documented.
+
+**Current state:** The arena specification, isolated builder, dedicated test place, geometry/safety validator, and CI artifacts are implemented. The latest successful verification is [run 49552659875](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49552659875). Formal Phase 2 acceptance remains **Blocked / Not tested** because Studio multi-client movement, spawn distribution, R6 avatar compatibility, and real-phone navigation have not been exercised. Phase 0 and Phase 1 acceptance are also still open; this test map does not bypass those gates.
 
 ### Phase 3 — Character and movement foundation
 
