@@ -156,3 +156,18 @@ CI compiles every Luau file, validates the main/arena/movement project mappings,
 ## 10. Acceptance status
 
 Implementation, static validation, and Rojo place generation can be reported after CI completes. The manual checklist remains **Blocked / Not tested** until Roblox Studio multi-client tests and a real touch device have been used. Phase 0, Phase 1, and Phase 2 gates remain open and are not bypassed by this isolated Phase 3 package.
+
+
+## 11. Original R6 run animation follow-up
+
+The custom run animation design is documented in [R6_CUSTOM_RUN_ANIMATION_SPEC.md](R6_CUSTOM_RUN_ANIMATION_SPEC.md).
+
+- The final run clip must be an original, authored R6 animation, visibly distinct from the standard walk cycle.
+- Only the run reference is to be replaced; standard idle, walk, jump, fall, climb, swim, and other locomotion states remain unchanged.
+- Manual Sprint and forward-only AutoRun use the same run clip.
+- Keep the default Animate script as the sole locomotion state machine. Do not layer a second animation controller over it.
+- The authored clip must be looped and use Movement priority.
+- The actual animation asset has not yet been authored or published. There is no valid animation ID in the project, so this feature is not yet active.
+- The custom animation is not accepted until its published asset ID is configured and Studio multiplayer + real mobile tests pass.
+
+This does not change the main vanilla place or the current Phase 3 runtime package. Studio authoring and asset publishing are required before runtime integration.
