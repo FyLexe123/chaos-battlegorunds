@@ -1,6 +1,6 @@
 # Supreme Battlegrounds — Development Roadmap
 
-> Status: Phase 0/1 gates remain open; Phase 2 greybox implementation and CI artifacts are ready for Studio verification  
+> Status: Phase 0/1/2 acceptance gates remain open; isolated Phase 3 movement package prepared for Studio and real-device verification  
 > Project baseline: Vanilla Roblox R6 place  
 > Last reviewed: 2026-12-15  
 > Rule: Do not start the next phase until the current phase's exit criteria are met.
@@ -145,6 +145,8 @@ Exit criteria:
 - No persistent stuck states or broken default movement.
 - Animation priorities and state transitions documented.
 - Touch and keyboard controls both pass.
+
+**Current state:** An isolated Phase 3 movement test package is prepared with server-owned accepted Sprint state, cross-platform Input Action bindings, player-avatar preservation, respawn/death cleanup, dedicated Rojo test place, and CI validation. The main vanilla place remains unchanged. R6 appearance, keyboard/gamepad/touch behavior, two-client observation, and real-phone navigation remain **Blocked / Not tested**. Phase 0, Phase 1, and Phase 2 gates are still open; this package does not bypass them.
 
 ### Phase 4 — Combat foundation (no moveset abilities yet)
 
@@ -421,7 +423,18 @@ The immediate next actions are:
 - [Analytics](https://create.roblox.com/docs/production/analytics/get-started)
 - [File-based workflows](https://create.roblox.com/docs/projects/file-based-workflows)
 - [Studio testing modes](https://create.roblox.com/docs/studio/testing-modes)
+- [Input Action System](https://create.roblox.com/docs/tr-tr/input/input-action-system)
+- [InputBinding](https://create.roblox.com/docs/reference/engine/classes/InputBinding)
+- [Humanoid](https://create.roblox.com/docs/reference/engine/classes/Humanoid)
+- [AnimationPriority](https://create.roblox.com/docs/reference/engine/enums/AnimationPriority)
+- [Network ownership and movement validation](https://create.roblox.com/docs/scripting/security/network-ownership)
+- [Test on hardware](https://create.roblox.com/docs/performance-optimization/test-on-hardware)
 
 ---
 
 **Planning principle:** build the smallest trustworthy version first, prove it works, then expand. A beautiful feature that breaks avatar identity, multiplayer fairness, mobile usability, or the stable baseline is not ready to ship.
+
+
+### Phase 3 execution note
+
+The isolated Phase 3 package was prepared ahead of formal phase acceptance at the user's explicit request. It is test-only. Do not promote it into the main place until Phases 0–2 pass their required Studio acceptance gates and Phase 3's manual checklist is complete.

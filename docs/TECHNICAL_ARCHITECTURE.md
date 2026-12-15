@@ -275,3 +275,16 @@ Each test result is Pass, Fail, or Blocked / Not tested, with environment, date,
 - [Improve performance](https://create.roblox.com/docs/performance-optimization/improve)
 - [Task scheduler](https://create.roblox.com/docs/performance-optimization/microprofiler/task-scheduler)
 - [Studio testing modes](https://create.roblox.com/docs/studio/testing-modes)
+
+
+## Phase 3 movement ownership
+
+- Roblox default PlayerModule remains responsible for normal camera, character controls, and default movement.
+- Input Action System maps one Bool CharacterSprint action to LeftShift, ButtonY, and a runtime UIButton binding for touch.
+- MovementController owns only sprint input, touch affordance, and display of server-confirmed sprint state.
+- MovementService owns accepted sprint state and applies intended WalkSpeed values (16 normal, 24 sprint) in the isolated test place.
+- CharacterAdded/CharacterRemoving, death, seated state, and PlatformStanding reset sprint. Player- and character-scoped connections are disconnected on removal.
+- No custom script replaces the avatar, changes the Humanoid state machine, owns the camera, overrides default Animate, or writes WalkSpeed from the client.
+- This is not a complete anti-cheat system: Roblox character physics normally involve client network ownership and local WalkSpeed may be modified by a client. Competitive movement validation must be latency-aware and designed alongside Phase 4 combat rules.
+
+The Phase 3 code is mounted only by movement-test.project.json. The main vanilla project remains unchanged until Phases 0–2 and the Phase 3 manual acceptance tests are complete.

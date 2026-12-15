@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Static checks for the isolated Phase 3 package; not a Roblox runtime test."""
+
+from __future__ import annotations
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(path: str) -> str:
+    file_path = ROOT / path
+    if not file_path.is_file():
+        raise SystemExit(f"FAIL: missing {path}")
+    return file_path.read_text(encoding="utf-8")
+
+
+def load(path: str) -> dict:
+    try:
+        return json.loads(read(path))
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"FAIL: invalid JSON in {path}: {exc}") from exc
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise SystemExit(f"FAIL: {message}")
+
+
+def main() -> None:
+    baseline = load("default.project.json")
+    base_tree = baseline.get("tree", {})
+    base_props = base_tree.get("StarterPlayer", {}).get("$properties", {})
+    require(baseline.get("name") == "SupremeBattlegrounds", "vanilla place renamed")
+    require(base_props.get("LoadCharacterAppearance") is True, "avatar appearance disabled in main place")
+    require(base_props.get("CharacterWalkSpeed") == 16, "baseline WalkSpeed changed")
+    require(base_props.get("CameraMode") == "Classic", "baseline camera mode changed")
+    require("ReplicatedStorage" not in base_tree, "Phase 3 remotes leaked into main place")
+    require("StarterPlayerScripts" not in base_tree.get("StarterPlayer", {}),
+            "Phase 3 client scripts leaked into main place")
+    require("StarterCharacter" not in json.dumps(base_tree), "custom character replacement found")
+
+    project = load("movement-test.project.json")
+    tree = project.get("tree", {})
+    require(project.get("name") == "SupremeBattlegroundsPhase3MovementTest", "test project name mismatch")
+    replicated = tree.get("ReplicatedStorage", {})
+    remotes = replicated.get("Remotes", {})
+    require(remotes.get("SprintRequest", {}).get("$className") == "RemoteEvent", "SprintRequest missing")
+    require(remotes.get("SprintState", {}).get("$className") == "RemoteEvent", "SprintState missing")
+
+    context = replicated.get("Inputs", {}).get("PlayContext", {})
+    require(context.get("$className") == "InputContext", "PlayContext missing")
+    require(context.get("$properties", {}).get("Sink") is False, "input context must not sink defaults")
+    action = context.get("CharacterSprint", {})
+    require(action.get("$className") == "InputAction", "CharacterSprint missing")
+    require(action.get("$properties", {}).get("Type") == "Bool", "Sprint must be a Bool action")
+    require(action.get("KeyboardBinding", {}).get("$properties", {}).get("KeyCode") == "LeftShift",
+            "keyboard binding incorrect")
+    require(action.get("GamepadBinding", {}).get("$properties", {}).get("KeyCode") == "ButtonY",
+            "gamepad binding incorrect")
+
+    server = tree.get("ServerScriptService", {})
+    require(server.get("Services", {}).get("MovementService", {}).get("$path")
+            == "src/server/Services/MovementService.lua", "MovementService mapping incorrect")
+    require(server.get("MovementTest", {}).get("$path") == "src/server/MovementTest.server.lua",
+            "server entry mapping incorrect")
+    require(server.get("World", {}).get("ArenaGreybox", {}).get("$path")
+            == "src/server/World/ArenaGreybox.lua", "Phase 2 arena test mapping incorrect")
+
+    starter = tree.get("StarterPlayer", {})
+    starter_props = starter.get("$properties", {})
+    require(starter_props.get("LoadCharacterAppearance") is True, "test place must preserve avatar")
+    require(starter_props.get("CharacterWalkSpeed") == 16, "test place baseline speed changed")
+    require(starter_props.get("CameraMode") == "Classic", "test place camera changed")
+    scripts = starter.get("StarterPlayerScripts", {})
+    require(scripts.get("MovementTest", {}).get("$path") == "src/client/MovementTest.client.lua",
+            "client entry mapping incorrect")
+    require(scripts.get("Controllers", {}).get("MovementController", {}).get("$path")
+            == "src/client/Controllers/MovementController.lua", "controller mapping incorrect")
+
+    service = read("src/server/Services/MovementService.lua")
+    controller = read("src/client/Controllers/MovementController.lua")
+    phase_doc = read("docs/PHASE_3_MOVEMENT_FOUNDATION.md")
+    for token in (
+        "WALK_SPEED = 16", "SPRINT_SPEED = 24", 'typeof(requested) ~= "boolean"',
+        "player.Character", "humanoid.Health <= 0", "CharacterAdded", "CharacterRemoving",
+        "PlayerRemoving", "HumanoidStateType.PlatformStanding", "START_RATE_LIMIT",
+        "function MovementService.Destroy()"
+    ):
+        require(token in service, f"server movement validation/lifecycle missing: {token}")
+    require("SetNetworkOwner" not in service and "ChangeState(" not in service,
+            "service must not seize network ownership or override Humanoid state machine")
+    require("humanoid.WalkSpeed =" not in controller and "WalkSpeed =" not in controller,
+            "client controller must not set speed")
+    for token in ("Action.Pressed", "Action.Released", "PreferredInput", "RuntimeTouchBinding",
+                  "UIButton", "CharacterAdded", "TextBoxFocused"):
+        require(token in controller, f"cross-platform input/lifecycle missing: {token}")
+    require("not tested" in phase_doc.lower(), "manual test status must remain explicit")
+    require("LoadCharacterAppearance" in phase_doc, "avatar preservation contract missing")
+    require("PlayerScriptsUseInputActionSystem" in phase_doc, "Studio input setup missing")
+
+    print("PASS: main vanilla place remains isolated and unchanged.")
+    print("PASS: test place mappings, avatar preservation, and keyboard/gamepad/touch bindings.")
+    print("PASS: server sprint validation, rate limiting, lifecycle reset, and cleanup.")
+    print("PASS: client does not set speed or replace camera/locomotion ownership.")
+    print("NOTE: Studio, two-client, and real-device tests remain manual.")
+
+
+if __name__ == "__main__":
+    main()

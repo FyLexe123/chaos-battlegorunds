@@ -1,0 +1,63 @@
+{
+  "name": "SupremeBattlegroundsPhase3MovementTest",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Remotes": {
+        "$className": "Folder",
+        "SprintRequest": { "$className": "RemoteEvent" },
+        "SprintState": { "$className": "RemoteEvent" }
+      },
+      "Inputs": {
+        "$className": "Folder",
+        "PlayContext": {
+          "$className": "InputContext",
+          "$properties": { "Enabled": true, "Priority": 100, "Sink": false },
+          "CharacterSprint": {
+            "$className": "InputAction",
+            "$properties": { "DisplayName": "Sprint", "Enabled": true, "Type": "Bool" },
+            "KeyboardBinding": {
+              "$className": "InputBinding",
+              "$properties": { "KeyCode": "LeftShift" }
+            },
+            "GamepadBinding": {
+              "$className": "InputBinding",
+              "$properties": { "KeyCode": "ButtonY" }
+            }
+          }
+        }
+      }
+    },
+    "ServerScriptService": {
+      "World": {
+        "$className": "Folder",
+        "ArenaGreybox": { "$path": "src/server/World/ArenaGreybox.lua" }
+      },
+      "Services": {
+        "$className": "Folder",
+        "MovementService": { "$path": "src/server/Services/MovementService.lua" }
+      },
+      "ArenaGreyboxTest": { "$path": "src/server/ArenaGreyboxTest.server.lua" },
+      "MovementTest": { "$path": "src/server/MovementTest.server.lua" }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMode": "Classic",
+        "CharacterUseJumpPower": true,
+        "CharacterWalkSpeed": 16,
+        "DevComputerCameraMovementMode": "UserChoice",
+        "DevComputerMovementMode": "UserChoice",
+        "DevTouchCameraMovementMode": "UserChoice",
+        "DevTouchMovementMode": "UserChoice",
+        "LoadCharacterAppearance": true
+      },
+      "StarterPlayerScripts": {
+        "MovementTest": { "$path": "src/client/MovementTest.client.lua" },
+        "Controllers": {
+          "$className": "Folder",
+          "MovementController": { "$path": "src/client/Controllers/MovementController.lua" }
+        }
+      }
+    }
+  }
+}

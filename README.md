@@ -60,3 +60,15 @@ The geometry and project are statically validated and built in CI. Roblox Studio
 - [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
 - [Technical audit](docs/TECHNICAL_AUDIT.md)
 - [Build and open the Roblox Studio place](docs/BUILD_AND_OPEN.md)
+
+
+## Phase 3 movement test package
+
+movement-test.project.json combines the isolated Phase 2 greybox with the Phase 3 server MovementService and cross-platform Sprint InputAction. The main default.project.json remains the vanilla Roblox baseline and does not mount Phase 3 scripts or remotes.
+
+See:
+- [Phase 3 movement foundation and Studio checklist](docs/PHASE_3_MOVEMENT_FOUNDATION.md)
+- [Input Action and movement ownership architecture](docs/TECHNICAL_ARCHITECTURE.md)
+- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
+
+The package is not Studio-accepted. Set Avatar Type to R6 Only, Movement > Animation Packs to Standard R6, and Workspace.PlayerScriptsUseInputActionSystem to Enabled in Studio. Complete two-client and real Android checks before promoting it to the main place.

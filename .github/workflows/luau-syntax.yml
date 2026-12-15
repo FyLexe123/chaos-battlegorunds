@@ -43,6 +43,9 @@ jobs:
       - name: Validate arena geometry and safety
         run: python tools/validate_arena.py
 
+      - name: Validate Phase 3 movement package
+        run: python tools/validate_movement.py
+
       - name: Build Roblox place with pinned Rojo
         shell: bash
         run: |
@@ -65,6 +68,13 @@ jobs:
           rojo build arena-test.project.json -o build/SupremeBattlegrounds-ArenaGreybox-Test.rbxl
           test -s build/SupremeBattlegrounds-ArenaGreybox-Test.rbxl
 
+      - name: Build isolated Phase 3 movement test place
+        run: |
+          set -euo pipefail
+          python -m json.tool movement-test.project.json > /dev/null
+          rojo build movement-test.project.json -o build/SupremeBattlegrounds-Phase3-Movement-Test.rbxl
+          test -s build/SupremeBattlegrounds-Phase3-Movement-Test.rbxl
+
       - name: Upload Roblox Studio place artifact
         uses: actions/upload-artifact@v4
         with:
@@ -78,5 +88,14 @@ jobs:
         with:
           name: SupremeBattlegrounds-ArenaGreybox-Test
           path: build/SupremeBattlegrounds-ArenaGreybox-Test.rbxl
+          if-no-files-found: error
+          retention-days: 30
+
+
+      - name: Upload Phase 3 movement Studio test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SupremeBattlegrounds-Phase3-Movement-Test
+          path: build/SupremeBattlegrounds-Phase3-Movement-Test.rbxl
           if-no-files-found: error
           retention-days: 30
