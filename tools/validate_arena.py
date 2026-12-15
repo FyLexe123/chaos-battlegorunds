@@ -207,6 +207,8 @@ arena_tree = arena_project.get("tree", {})
 arena_server = arena_tree.get("ServerScriptService", {})
 require(set(arena_server.keys()) == {"World", "ArenaGreyboxTest"},
         "arena test project must mount only the builder module and test entry point")
+require(arena_server.get("World", {}).get("$className") == "Folder",
+        "arena test World container must explicitly map to Folder")
 require(arena_server.get("World", {}).get("ArenaGreybox", {}).get("$path")
         == "src/server/World/ArenaGreybox.lua",
         "arena test project does not mount the expected builder module")
