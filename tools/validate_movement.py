@@ -108,8 +108,11 @@ def main() -> None:
     require("A, S, or D" in phase_doc, "directional auto-run exclusions missing")
     print("PASS: client does not set speed or replace camera/locomotion ownership.")
     print("PASS: opt-in auto-run uses forward-only keyboard/gamepad/touch intent.")
+
     run_config = read("src/server/RunAnimationConfig.lua")
     run_override = read("src/server/RunAnimationOverride.server.lua")
+    run_spec = read("docs/R6_CUSTOM_RUN_ANIMATION_SPEC.md")
+    run_worksheet = read("docs/R6_RUN_ANIMATION_STUDIO_WORKSHEET.md")
     run_mapping = server.get("RunAnimationConfig", {})
     override_mapping = server.get("RunAnimationOverride", {})
     require(run_mapping.get("$path") == "src/server/RunAnimationConfig.lua",
@@ -130,7 +133,19 @@ def main() -> None:
             "run override must not create a competing animation track")
     require("WalkAnim" not in run_override and "JumpAnim" not in run_override,
             "run override must not replace walk or jump animations")
+
+    for token in ("30 frames per second", "0.8-second cycle (24 frames)",
+                  "R6_RUN_ANIMATION_STUDIO_WORKSHEET.md"):
+        require(token in run_spec, f"run animation specification missing: {token}")
+    for token in ("default 30 FPS", "0.8 seconds (24 frames)",
+                  "| 0 | 0.000 s |", "| 24 | 0.800 s |",
+                  "Movement", "`End`", "two-client replication",
+                  "real touch device", "Keep it empty until these checks are complete"):
+        require(token in run_worksheet, f"Studio authoring worksheet missing: {token}")
+    require("exact duplicate of frame 0" in run_worksheet.lower(),
+            "run animation loop endpoint must duplicate its opening pose")
     print("PASS: custom run override is isolated, R6-only, and gated by a real published asset ID.")
+    print("PASS: Studio worksheet matches the 30 FPS frame plan, loop, priority, publishing, and test gates.")
     print("NOTE: Studio, two-client, and real-device tests remain manual.")
 
 
