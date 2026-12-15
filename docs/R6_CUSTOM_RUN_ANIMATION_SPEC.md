@@ -18,7 +18,7 @@ The run must read immediately as a deliberate run, not a faster walk. It should 
 ## 3. R6 animation direction
 
 - Rig: classic six-part R6, with the standard RootJoint, Neck, shoulders, and hips.
-- Loop target: approximately 0.72 seconds at 24 fps (about 18 frames); adjust after previewing at actual sprint speed.
+- Timeline: Roblox Animation Editor's documented default is 30 frames per second. Start with a 0.8-second cycle (24 frames), then adjust only after previewing at actual sprint speed.
 - Body: modest forward lean from the torso/root joint, held consistently through the cycle. Do not translate the HumanoidRootPart or animate the character's world position.
 - Arms: clear opposing arm swing. The forward arm bends visually through shoulder rotation while the opposite arm drives back; reverse on the next half-cycle. Keep hands away from the face and torso silhouette.
 - Legs: strong alternating hip swing with a visible forward stride and rear push. R6 legs are rigid segments, so use hip rotation rather than pretending R6 has knee joints.
@@ -38,14 +38,17 @@ Recommended review views:
 - Rear view: symmetry and accessory clipping.
 - Gameplay camera: readability at normal and mobile camera distances.
 
+The detailed 0/6/12/18/24-frame pose sheet is in `docs/R6_RUN_ANIMATION_STUDIO_WORKSHEET.md`.
+
 ## 5. Roblox asset requirements
 
 1. Create an R6 rig in Roblox Studio's Animation Editor.
 2. Author and preview the cycle using the pose direction above.
 3. Set the animation priority to Movement and enable looping.
-4. Publish the animation to Roblox under the same creator identity as the experience (or ensure the experience has permission to use the asset).
-5. Record the published numeric Animation ID in the project configuration. Never commit a made-up ID or leave a placeholder enabled.
-6. Test on multiple player-owned R6 avatars with different accessories and clothing.
+4. Before publishing a default run replacement, rename the final keyframe `End` (case-sensitive).
+5. Publish the animation to Roblox under the same creator identity as the experience (or ensure the experience has permission to use the asset).
+6. Record the published numeric Animation ID in the project configuration. Never commit a made-up ID or leave a placeholder enabled.
+7. Test on multiple player-owned R6 avatars with different accessories and clothing.
 
 ## 6. Runtime integration contract
 
@@ -82,8 +85,8 @@ The isolated Phase 3 movement test project now includes:
 - `src/server/RunAnimationOverride.server.lua`: server-side replacement of only `Animate.run.RunAnim.AnimationId`, after `CharacterAppearanceLoaded`. It checks for R6, validates that the configured ID is numeric, and leaves all defaults untouched when the ID is empty.
 - The override stops currently playing tracks before changing the run reference, following Roblox's documented default-animation replacement pattern.
 - `tools/validate_movement.py` checks the Rojo mappings, empty-ID safety gate, R6 guard, run-only replacement, and absence of a competing `Animator:LoadAnimation()` controller.
+- `docs/R6_RUN_ANIMATION_STUDIO_WORKSHEET.md` provides the frame-by-frame authoring, publishing, and acceptance-test worksheet.
 
 The scaffold is mounted only in `movement-test.project.json`. The main `default.project.json` remains the vanilla baseline. Because the ID is empty, the test place currently keeps Roblox's default run animation. This is intentional.
 
 Before activation, publish the authored R6 cycle under the experience's creator, enter its real numeric asset ID in the config, and run Studio multiplayer and mobile tests. CI compile/build success does not prove animation playback, asset permissions, or visual quality in Roblox Studio.
-
