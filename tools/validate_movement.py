@@ -123,16 +123,26 @@ def main() -> None:
             "custom run animation must remain disabled until a real asset ID is published")
     for token in (
         "CharacterAppearanceLoaded", "HasAppearanceLoaded", "HumanoidRigType.R6",
-        'FindFirstChild("run")', 'FindFirstChild("RunAnim")',
+        'WaitForChild("run", 10)', 'WaitForChild("RunAnim", 10)',
         "runAnimation.AnimationId = animationId",
         "GetPlayingAnimationTracks()", 'track:Stop(0)',
         'string.match(rawAnimationId, "^%d+$")',
+        "initializedPlayers", "applyingCharacters", "appliedCharacters",
+        "CharacterRemoving", "PlayerRemoving", "isCurrentCharacter",
     ):
         require(token in run_override, f"safe run animation override missing: {token}")
     require("Animator:LoadAnimation" not in run_override and ":LoadAnimation(" not in run_override,
             "run override must not create a competing animation track")
     require("WalkAnim" not in run_override and "JumpAnim" not in run_override,
             "run override must not replace walk or jump animations")
+    require(run_override.count("if not isCurrentCharacter(player, character) then") >= 5,
+            "run override must re-check character identity after yielding waits")
+    require("if initializedPlayers[player] then" in run_override,
+            "run override must prevent duplicate player event connections")
+    require("if applyingCharacters[character] or appliedCharacters[character] then" in run_override,
+            "run override must prevent duplicate setup for the same character")
+    require("applyingCharacters[character] = nil" in run_override,
+            "run override must release the in-progress guard after setup")
 
     for token in ("30 frames per second", "0.8-second cycle (24 frames)",
                   "R6_RUN_ANIMATION_STUDIO_WORKSHEET.md"):
