@@ -158,3 +158,45 @@ Reviewed the current Roblox Creator Hub guidance for:
 - No Roblox Studio playtest, R6 appearance test, two-client test, or real-phone test has been performed.
 - Phase 0 remains Blocked / Not tested until manual Studio acceptance.
 - Phase 1 is design-prepared but not implementation-complete.
+
+
+## Round 9 — Phase 2 arena greybox implementation — 2026-12-15
+
+### Research basis
+Reviewed current Roblox Creator Hub guidance for:
+- SpawnLocation neutrality, enabled state, team behavior, and spawn selection.
+- Anchored BaseParts and collision/query/touch properties.
+- Performance considerations for static parts and unnecessary high-frequency work.
+- Instance streaming behavior and Studio-only configuration.
+- Solo and Server & Clients playtest modes.
+
+Official references are linked in `docs/ARENA_GREYBOX_SPEC.md`.
+
+### Implemented artifacts
+- `docs/ARENA_GREYBOX_SPEC.md`: fixed layout, dimensions, spawn ring, physics policy, rollback policy, and acceptance checklist.
+- `src/server/World/ArenaGreybox.lua`: isolated, idempotent map builder.
+- `src/server/ArenaGreyboxTest.server.lua`: test-only startup entry point.
+- `arena-test.project.json`: separate Rojo project that mounts the arena builder without changing the main baseline project.
+- `tools/validate_arena.py`: exact geometry, coordinate, spawn clearance, physics, test-project, and safety checks.
+- `.github/workflows/luau-syntax.yml`: validates the arena and builds a second `.rbxl` artifact named `SupremeBattlegrounds-ArenaGreybox-Test`.
+- README, roadmap, build instructions, and repository audit updated to document the separate test place.
+
+### Automated verification
+- Final successful run after adding the explicit Rojo `Folder` mapping: [49552435972](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49552435972).
+- Follow-up validator hardening run: [49552659875](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49552659875).
+- Luau compilation passed for all source files.
+- Both project JSON files passed parsing/semantic checks.
+- Baseline and arena validators passed.
+- Rojo 7.7.1 built both the vanilla baseline place and the isolated arena test place.
+- Both Roblox place artifacts were uploaded successfully.
+
+### Debugging note
+The first attempt to build the separate arena project failed because its `World` folder mapping did not declare `$className: "Folder"`. The Rojo error was inspected, the mapping was fixed, and subsequent full CI runs passed. The validator now explicitly checks the folder class mapping so the same omission is caught earlier.
+
+### Verification boundaries
+- The main `default.project.json` still mounts only the vanilla baseline.
+- The arena builder is intentionally mounted only by `arena-test.project.json`.
+- The arena module compiles and the place file builds, but the generated place has not been opened in Roblox Studio here.
+- No one-player or two-client Studio test has been performed.
+- No real R6 player avatar, avatar-accessory variation, spawn/respawn distribution, or real-phone navigation has been tested.
+- Phase 2 is **implementation-ready / CI-verified**, but **not formally complete** until the Studio exit criteria in `docs/ARENA_GREYBOX_SPEC.md` pass.
