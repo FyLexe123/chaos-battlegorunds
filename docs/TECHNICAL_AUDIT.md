@@ -123,3 +123,38 @@ The current source has not yet implemented a moveset-selection service. Roblox e
 
 ### Implementation status
 The current source still has no moveset-selection service or connected picker. No custom avatar replacement pipeline should be built. Next code work is a server-authoritative, allowlisted moveset selection layer that leaves Roblox's normal player-character appearance pipeline intact. Roblox experience Avatar Type must still be set to R6 in Studio and verified on actual spawned avatars. No Studio runtime test has been performed.
+
+
+## Round 8 — Phase 1 architecture and repository review — 2026-12-15
+
+### Official platform research
+Reviewed the current Roblox Creator Hub guidance for:
+- Script types and script locations / RunContext.
+- Developer onboarding and DataModel placement.
+- Securing the client-server boundary.
+- RemoteEvents, RemoteFunctions, and UnreliableRemoteEvents.
+- Luau strict type checking.
+- Event-driven performance and task scheduling.
+- Studio solo and multi-client testing.
+- Mobile performance baselines and device limitations.
+
+### Design artifacts created
+- `docs/TECHNICAL_ARCHITECTURE.md` defines the proposed server/client/shared structure, entry points, service/controller ownership, state authority, lifecycle cleanup, performance, diagnostics, and test strategy.
+- `docs/REMOTE_CONTRACTS.md` defines proposed request/response contracts, trust boundaries, validation rules, and a security test matrix.
+- `docs/REPOSITORY_AUDIT.md` inventories active baseline mappings and inactive prototype files, including design and security debt.
+- `docs/DEVELOPMENT_ROADMAP.md` now records that the architecture design package is prepared but Phase 1 implementation has not passed its exit criteria.
+- `README.md` links the new documents.
+
+### Important source-level findings
+1. The 661-line prototype server bootstrap mixes remote setup, movement, combat, player lifecycle, and stats. It must be decomposed before being mounted again.
+2. The prototype's client-triggered `CombatHitRequest` still influences the moment the server resolves a pending hit. Production hit windows must be server-owned; animation markers are cosmetic synchronization only.
+3. The Studio test-world builder currently runs automatically whenever its old bootstrap is mounted in Studio. Future test geometry must require an explicit test mode/place.
+4. Shared Config mixes generally safe movement/animation values with authoritative combat tuning. Server-only thresholds and state must not be replicated.
+5. The workflow previously labeled its baseline validator as also checking RemoteEvent contracts, but the current validator only checks baseline properties and mappings. The workflow step label was corrected to match actual coverage.
+
+### Verification boundaries
+- This round changes documentation and the workflow step description; it does not mount or activate custom gameplay.
+- The vanilla baseline remains the only active runtime behavior.
+- No Roblox Studio playtest, R6 appearance test, two-client test, or real-phone test has been performed.
+- Phase 0 remains Blocked / Not tested until manual Studio acceptance.
+- Phase 1 is design-prepared but not implementation-complete.
