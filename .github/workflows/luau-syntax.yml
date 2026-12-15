@@ -40,6 +40,9 @@ jobs:
       - name: Validate baseline Rojo mappings and properties
         run: python tools/validate_project.py
 
+      - name: Validate arena geometry and safety
+        run: python tools/validate_arena.py
+
       - name: Build Roblox place with pinned Rojo
         shell: bash
         run: |
