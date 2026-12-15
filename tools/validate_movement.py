@@ -126,7 +126,7 @@ def main() -> None:
         'FindFirstChild("run")', 'FindFirstChild("RunAnim")',
         "runAnimation.AnimationId = animationId",
         "GetPlayingAnimationTracks()", 'track:Stop(0)',
-        "string.match(rawAnimationId, \"^%d+$\")",
+        'string.match(rawAnimationId, "^%d+$")',
     ):
         require(token in run_override, f"safe run animation override missing: {token}")
     require("Animator:LoadAnimation" not in run_override and ":LoadAnimation(" not in run_override,
