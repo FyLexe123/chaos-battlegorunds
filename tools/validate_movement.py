@@ -108,6 +108,29 @@ def main() -> None:
     require("A, S, or D" in phase_doc, "directional auto-run exclusions missing")
     print("PASS: client does not set speed or replace camera/locomotion ownership.")
     print("PASS: opt-in auto-run uses forward-only keyboard/gamepad/touch intent.")
+    run_config = read("src/server/RunAnimationConfig.lua")
+    run_override = read("src/server/RunAnimationOverride.server.lua")
+    run_mapping = server.get("RunAnimationConfig", {})
+    override_mapping = server.get("RunAnimationOverride", {})
+    require(run_mapping.get("$path") == "src/server/RunAnimationConfig.lua",
+            "run animation config mapping incorrect")
+    require(override_mapping.get("$path") == "src/server/RunAnimationOverride.server.lua",
+            "run animation override mapping incorrect")
+    require('RUN_ANIMATION_ID = ""' in run_config,
+            "custom run animation must remain disabled until a real asset ID is published")
+    for token in (
+        "CharacterAppearanceLoaded", "HasAppearanceLoaded", "HumanoidRigType.R6",
+        'FindFirstChild("run")', 'FindFirstChild("RunAnim")',
+        "runAnimation.AnimationId = animationId",
+        "GetPlayingAnimationTracks()", 'track:Stop(0)',
+        "string.match(rawAnimationId, \"^%d+$\")",
+    ):
+        require(token in run_override, f"safe run animation override missing: {token}")
+    require("Animator:LoadAnimation" not in run_override and ":LoadAnimation(" not in run_override,
+            "run override must not create a competing animation track")
+    require("WalkAnim" not in run_override and "JumpAnim" not in run_override,
+            "run override must not replace walk or jump animations")
+    print("PASS: custom run override is isolated, R6-only, and gated by a real published asset ID.")
     print("NOTE: Studio, two-client, and real-device tests remain manual.")
 
 
