@@ -1,9 +1,17 @@
 # Supreme Battlegrounds — Arena Greybox V1 Specification
 
 > Phase: 2 — Arena greybox and player flow  
-> Status: Design approved for isolated implementation; not yet mounted or Studio-tested  
+> Status: Builder and isolated test place implemented; static/CI checks pass; Studio acceptance pending  
 > Revision: 1  
 > Date: 2026-12-15
+
+Implementation notes:
+- Builder module: `src/server/World/ArenaGreybox.lua`.
+- Dedicated test project: `arena-test.project.json`.
+- Dedicated test entry point: `src/server/ArenaGreyboxTest.server.lua`.
+- The main baseline project remains unchanged and does not mount the arena.
+- Latest successful CI verification: [49552659875](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49552659875).
+- The CI job built both the normal place and the arena test place. No Roblox Studio runtime test has been performed.
 
 ## 1. Purpose
 
@@ -134,7 +142,7 @@ Not part of Phase 2:
 
 ### Roblox Studio runtime — required before Phase 2 can pass
 
-1. Open the generated place in Studio and explicitly enable the arena builder in a test-only session.
+1. Download `SupremeBattlegrounds-ArenaGreybox-Test` from the successful [GitHub Actions run](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49552659875), extract it, and open the `.rbxl` in Studio. The dedicated test entry point already invokes the builder; do not add it to the main baseline project.
 2. Inspect from above and at player height; verify wall continuity and pillar symmetry.
 3. Run a one-player Test and walk the entire perimeter.
 4. Jump and walk around each pillar; check collisions and snagging.
@@ -143,13 +151,19 @@ Not part of Phase 2:
 7. Confirm all players can leave the spawn area and reach the central open area.
 8. Test a full respawn cycle and check Output for errors.
 9. Repeat movement on a real phone; verify camera, thumbstick, jump button, and arena visibility.
-10. Confirm the default Baseplate is replaced only in the intended arena test session.
+10. Confirm the arena test session is isolated and the main vanilla baseline place remains unchanged.
 
 ### Result recording
 
 Every test is marked **Pass**, **Fail**, or **Blocked / Not tested**, with the Studio version, device, client count, and notes. CI success is not a substitute for Studio runtime acceptance.
 
-## 8. Exit criteria
+## 8. Current implementation status
+
+The design, builder, isolated test project, automated geometry validator, and CI artifact build are implemented. The latest successful CI run compiled all Luau files, passed the baseline and arena validators, built the standard place, built the arena test place, and uploaded both artifacts.
+
+This is **implementation-ready, not runtime-accepted**. Multi-client spawn distribution, real character collision behavior, full navigation, avatar appearance, and real-phone checks remain Blocked / Not tested until Roblox Studio and a phone are used.
+
+## 9. Exit criteria
 
 Phase 2 is complete only when:
 - Greybox geometry matches this specification.
@@ -159,7 +173,7 @@ Phase 2 is complete only when:
 - Real-phone navigation and camera checks pass.
 - The automated checks pass and the audit records the evidence.
 
-## 9. Official references
+## 10. Official references
 
 - [SpawnLocation](https://create.roblox.com/docs/reference/engine/classes/SpawnLocation)
 - [BasePart](https://create.roblox.com/docs/reference/engine/classes/BasePart)
