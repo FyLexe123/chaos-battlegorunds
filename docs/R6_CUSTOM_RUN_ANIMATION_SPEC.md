@@ -84,7 +84,10 @@ The isolated Phase 3 movement test project now includes:
 - `src/server/RunAnimationConfig.lua`: the published asset ID configuration. It intentionally remains an empty string until the original animation is published.
 - `src/server/RunAnimationOverride.server.lua`: server-side replacement of only `Animate.run.RunAnim.AnimationId`, after `CharacterAppearanceLoaded`. It checks for R6, validates that the configured ID is numeric, and leaves all defaults untouched when the ID is empty.
 - The override stops currently playing tracks before changing the run reference, following Roblox's documented default-animation replacement pattern.
-- `tools/validate_movement.py` checks the Rojo mappings, empty-ID safety gate, R6 guard, run-only replacement, and absence of a competing `Animator:LoadAnimation()` controller.
+- Setup is idempotent: each Player receives one set of lifecycle connections, and each character can be configured only once.
+- Character identity is rechecked after every yielding wait so a respawn cannot cause an old character to receive a late animation change.
+- In-progress/applied character state is cleared on character removal and player departure; setup errors are caught and reported rather than silently terminating the server script.
+- `tools/validate_movement.py` checks the Rojo mappings, empty-ID safety gate, R6 guard, run-only replacement, lifecycle/idempotence guards, and absence of a competing `Animator:LoadAnimation()` controller.
 - `docs/R6_RUN_ANIMATION_STUDIO_WORKSHEET.md` provides the frame-by-frame authoring, publishing, and acceptance-test worksheet.
 
 The scaffold is mounted only in `movement-test.project.json`. The main `default.project.json` remains the vanilla baseline. Because the ID is empty, the test place currently keeps Roblox's default run animation. This is intentional.
