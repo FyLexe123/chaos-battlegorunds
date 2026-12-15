@@ -93,7 +93,9 @@ def main() -> None:
     require("humanoid.WalkSpeed =" not in controller and "WalkSpeed =" not in controller,
             "client controller must not set speed")
     for token in ("Action.Pressed", "Action.Released", "PreferredInput", "RuntimeTouchBinding",
-                  "UIButton", "CharacterAdded", "TextBoxFocused"):
+                  "UIButton", "CharacterAdded", "TextBoxFocused", "AutoRunToggle",
+                  "Enum.KeyCode.W", "MoveDirection", "GAMEPAD_FORWARD_THRESHOLD",
+                  "GAMEPAD_RELEASE_THRESHOLD", "RunService.Heartbeat"):
         require(token in controller, f"cross-platform input/lifecycle missing: {token}")
     require("not tested" in phase_doc.lower(), "manual test status must remain explicit")
     require("LoadCharacterAppearance" in phase_doc, "avatar preservation contract missing")
@@ -102,7 +104,10 @@ def main() -> None:
     print("PASS: main vanilla place remains isolated and unchanged.")
     print("PASS: test place mappings, avatar preservation, and keyboard/gamepad/touch bindings.")
     print("PASS: server sprint validation, rate limiting, lifecycle reset, and cleanup.")
+    require("auto-run" in phase_doc.lower(), "auto-run setting contract missing")
+    require("A, S, or D" in phase_doc, "directional auto-run exclusions missing")
     print("PASS: client does not set speed or replace camera/locomotion ownership.")
+    print("PASS: opt-in auto-run uses forward-only keyboard/gamepad/touch intent.")
     print("NOTE: Studio, two-client, and real-device tests remain manual.")
 
 

@@ -288,3 +288,12 @@ Each test result is Pass, Fail, or Blocked / Not tested, with environment, date,
 - This is not a complete anti-cheat system: Roblox character physics normally involve client network ownership and local WalkSpeed may be modified by a client. Competitive movement validation must be latency-aware and designed alongside Phase 4 combat rules.
 
 The Phase 3 code is mounted only by movement-test.project.json. The main vanilla project remains unchanged until Phases 0–2 and the Phase 3 manual acceptance tests are complete.
+
+
+### Phase 3 opt-in forward-only auto-run
+
+- Settings owns a session-local autoRunEnabled preference (Off by default) in the isolated movement controller.
+- Keyboard/mouse preferred input checks W only; A/S/D alone cannot activate auto-run.
+- Gamepad/touch checks the horizontal movement vector against the camera's horizontal forward vector, with separate activation/release thresholds. Pure lateral/backward movement is excluded.
+- Manual Sprint remains an independent override. Both inputs are combined into one desired sprint boolean, and only state changes are sent to the server.
+- The full HUD settings panel will absorb this setting when the HUD is integrated; do not create a second settings state owner.

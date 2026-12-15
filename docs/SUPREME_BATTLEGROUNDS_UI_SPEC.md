@@ -23,7 +23,7 @@ Three compact icon buttons in this order:
 
 The Character panel is a real **moveset picker**, not an avatar / body selector. Every player keeps the Roblox avatar they created and equipped on their Roblox account. Choosing The Ordinary or the second Early Access option changes the player's ability kit and combat style only; it must never replace their avatar with a separate custom character model. Each player selects independently, and multiple players may use the same moveset. The launch options are The Ordinary (free) and the second Early Access moveset. Server-side ownership checks govern the locked moveset.
 
-The panels open as lightweight overlays without taking the player to a separate menu screen. The last selected moveset is restored on spawn and applies at the next safe respawn. The player's Roblox avatar appearance remains their own, subject to R6 compatibility.
+The panels open as lightweight overlays without taking the player to a separate menu screen. Settings includes an opt-in **Otomatik koşu** toggle, Off by default. Keyboard auto-run is W-only; touch/gamepad auto-run requires forward joystick direction and excludes left/right/backward movement. The preference lasts for the current client session; persistent settings storage is a later task. The last selected moveset is restored on spawn and applies at the next safe respawn. The player's Roblox avatar appearance remains their own, subject to R6 compatibility.
 
 ### Bottom-right combat controls
 
@@ -61,5 +61,6 @@ The panels open as lightweight overlays without taking the player to a separate 
 - HUD layout and quick-panel open/close interactions are implemented in src/client/HUD.client.lua.
 - The Ultimate meter reads the player attribute UltimateCharge (0–100). The gameplay service still needs to publish/update this attribute.
 - Ability slots are visual placeholders until the ability service and cooldown data exist.
-- Moveset selection, settings values, and emote playback are not yet connected to their respective systems. The moveset picker and server-validated moveset entitlement / selection pipeline remain to be implemented. The game must retain each player's Roblox avatar appearance while using R6.
+- The Phase 3 movement test includes a Settings gear and session-local forward-only auto-run toggle. The full HUD's settings panel will absorb this control during HUD integration.
+- Moveset selection and emote playback are not yet connected to their respective systems. The moveset picker and server-validated moveset entitlement / selection pipeline remain to be implemented. The game must retain each player's Roblox avatar appearance while using R6.
 - Roblox Studio runtime and device testing have not yet been performed.

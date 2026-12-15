@@ -29,14 +29,17 @@ Make each player's own Roblox R6 avatar feel consistent and responsive on deskto
 - No custom jump, air control, wall movement, ragdoll, camera FOV tween, custom camera controller, custom animation pack, or animation track is added.
 - Character body parts, collision, Humanoid state machine, and network ownership are not changed.
 
-### Sprint is the only custom movement action
+### Sprint and optional forward-only auto-run
 
-- Hold-to-sprint, not toggle.
-- Keyboard: LeftShift.
-- Gamepad: ButtonY.
-- Touch: on-screen Sprint button bound to the same Bool InputAction.
+- Manual Sprint remains hold-to-sprint: keyboard LeftShift, gamepad ButtonY, and the touch Sprint button.
+- Settings includes an **Otomatik koşu** toggle. It is opt-in and defaults to Off.
+- With keyboard/mouse preferred input, only holding W requests auto-run. A, S, and D alone never activate it.
+- With gamepad or touch preferred input, the movement vector must point sufficiently toward the camera's horizontal forward direction. Pure left/right and backward movement do not activate auto-run.
+- Forward-diagonal joystick movement is accepted only when its forward component clears the threshold; separate enter/exit thresholds prevent speed flicker near the boundary.
 - Normal speed: 16 studs/second; sprint speed: 24 studs/second.
-- Releasing the input returns to normal speed.
+- Manual Sprint can still be held regardless of the auto-run setting.
+- Disabling auto-run immediately removes its contribution; if manual Sprint is not held, the player returns to normal speed.
+- Auto-run preference persists across respawns within the current client session. Cross-session saving is deferred until a real settings persistence system exists.
 - The touch button follows UserInputService.PreferredInput and initially sits above the default jump area. Placement and safe-area behavior are not accepted until real-device tests.
 
 ### Deferred
@@ -50,7 +53,7 @@ Make each player's own Roblox R6 avatar feel consistent and responsive on deskto
 | Concern | Owner | Rule |
 |---|---|---|
 | Input mapping | Roblox Input Action System | One Sprint action maps keyboard, gamepad, touch |
-| Sprint input and touch affordance | Client MovementController | Sends only a boolean intent |
+| Sprint input, auto-run preference, and touch affordance | Client MovementController | Sends only a boolean intent; auto-run is opt-in and forward-only |
 | Accepted sprint state | Server MovementService | Checks type, current character, living Humanoid, seated/platform-standing state, and rapid starts |
 | Intended WalkSpeed | Server MovementService | Applies 16 or 24 and returns confirmed sprint state |
 | Jump and Humanoid state machine | Roblox Humanoid | Not disabled, replaced, or manually driven |
@@ -79,6 +82,10 @@ Do not add a second script that drives idle/walk/run on top of default Animate. 
 - CharacterSprint is a Bool InputAction.
 - Static InputBindings map LeftShift and ButtonY.
 - Client creates one touch InputBinding and sets its UIButton to the Sprint TextButton in PlayerGui.
+- The Settings gear opens a small panel with an AutoRunToggle; the preference defaults Off and is session-local.
+- Keyboard auto-run checks W only. Gamepad/touch auto-run checks the planar movement vector against the camera's horizontal forward vector; left/right/backward directions are excluded.
+- Auto-run samples at a low fixed interval and uses separate activation/release thresholds to avoid per-frame work and direction jitter.
+- Manual Sprint and auto-run are combined into one desired sprint state; the client sends only state changes.
 - Context Sink is false so default controls remain available.
 - Client does not set WalkSpeed; it sends SprintRequest and displays SprintState confirmed by the server.
 - Sprint remotes exist only in movement-test.project.json.
@@ -117,12 +124,21 @@ CI compiles every Luau file, validates the main/arena/movement project mappings,
 - [ ] No script changes avatar parts, HumanoidDescription, character identity, or body proportions.
 
 ### Input and movement
+- [ ] Settings gear opens and closes the settings panel.
+- [ ] Auto-run defaults Off and the toggle visibly changes between Off and On.
+- [ ] With auto-run On, W while moving requests 16 → 24; releasing W returns to 16.
+- [ ] With auto-run On, A, S, or D alone never requests sprint.
+- [ ] With auto-run On, joystick forward requests sprint; left, right, and backward do not.
+- [ ] Forward-diagonal joystick input follows the forward threshold without flickering.
+- [ ] Turning auto-run Off while moving immediately returns to normal speed unless manual Sprint is held.
 - [ ] Hold LeftShift while moving: speed changes 16 → 24; release returns to 16.
+- [ ] Manual Sprint still works with auto-run Off.
 - [ ] Hold ButtonY on gamepad and verify the same behavior.
 - [ ] Touch Sprint appears for touch-preferred input and works with the left thumbstick.
+- [ ] Settings panel and toggle are reachable and do not overlap movement/jump controls.
 - [ ] Default jump remains usable while Sprint is held.
 - [ ] Sprint button does not overlap jump, camera controls, or device safe areas.
-- [ ] PreferredInput changes update the visible control.
+- [ ] PreferredInput changes update the visible control and select the correct auto-run input rule.
 - [ ] Default camera, jump/fall, and locomotion animations remain intact.
 
 ### Multiplayer / robustness
