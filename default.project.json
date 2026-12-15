@@ -2,24 +2,21 @@
   "name": "SupremeBattlegrounds",
   "tree": {
     "$className": "DataModel",
-    "ReplicatedStorage": {
-      "Shared": {
-        "$path": "src/shared"
-      },
-      "Remotes": {
-        "$className": "Folder"
-      }
-    },
     "ServerScriptService": {
-      "Server": {
-        "$path": "src/server"
+      "StandardBaseline": {
+        "$path": "src/server/StandardBaseline.server.lua"
       }
     },
     "StarterPlayer": {
-      "StarterPlayerScripts": {
-        "Client": {
-          "$path": "src/client"
-        }
+      "$properties": {
+        "CameraMode": "Classic",
+        "CharacterUseJumpPower": true,
+        "CharacterWalkSpeed": 16,
+        "DevComputerCameraMovementMode": "UserChoice",
+        "DevComputerMovementMode": "UserChoice",
+        "DevTouchCameraMovementMode": "UserChoice",
+        "DevTouchMovementMode": "UserChoice",
+        "LoadCharacterAppearance": true
       }
     }
   }
