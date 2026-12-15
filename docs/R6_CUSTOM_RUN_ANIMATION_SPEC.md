@@ -73,3 +73,17 @@ Recommended review views:
 ## 8. Current limitation
 
 The repository can hold the design and integration contract, but it cannot manufacture a valid Roblox animation asset ID. The actual keyframes must be authored and published in Roblox Studio. Until that happens, the custom run animation is **not implemented in the live game** and no placeholder ID should be used.
+
+## 9. Runtime integration scaffold (implemented, disabled)
+
+The isolated Phase 3 movement test project now includes:
+
+- `src/server/RunAnimationConfig.lua`: the published asset ID configuration. It intentionally remains an empty string until the original animation is published.
+- `src/server/RunAnimationOverride.server.lua`: server-side replacement of only `Animate.run.RunAnim.AnimationId`, after `CharacterAppearanceLoaded`. It checks for R6, validates that the configured ID is numeric, and leaves all defaults untouched when the ID is empty.
+- The override stops currently playing tracks before changing the run reference, following Roblox's documented default-animation replacement pattern.
+- `tools/validate_movement.py` checks the Rojo mappings, empty-ID safety gate, R6 guard, run-only replacement, and absence of a competing `Animator:LoadAnimation()` controller.
+
+The scaffold is mounted only in `movement-test.project.json`. The main `default.project.json` remains the vanilla baseline. Because the ID is empty, the test place currently keeps Roblox's default run animation. This is intentional.
+
+Before activation, publish the authored R6 cycle under the experience's creator, enter its real numeric asset ID in the config, and run Studio multiplayer and mobile tests. CI compile/build success does not prove animation playback, asset permissions, or visual quality in Roblox Studio.
+
