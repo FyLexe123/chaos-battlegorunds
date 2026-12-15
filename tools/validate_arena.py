@@ -196,6 +196,47 @@ replacement_index = source.index("optionallyReplaceDefaultBaseplate(shouldReplac
 require(replacement_index > validation_index,
         "default Baseplate may only be replaced after arena geometry validation")
 
+
+# Validate the dedicated test project without changing the main place.
+arena_project_path = ROOT / "arena-test.project.json"
+require(arena_project_path.is_file(), "dedicated arena test project is missing")
+arena_project = json.loads(arena_project_path.read_text(encoding="utf-8"))
+require(arena_project.get("name") == "SupremeBattlegroundsArenaGreyboxTest",
+        "arena test project name is incorrect")
+arena_tree = arena_project.get("tree", {})
+arena_server = arena_tree.get("ServerScriptService", {})
+require(set(arena_server.keys()) == {"World", "ArenaGreyboxTest"},
+        "arena test project must mount only the builder module and test entry point")
+require(arena_server.get("World", {}).get("ArenaGreybox", {}).get("$path")
+        == "src/server/World/ArenaGreybox.lua",
+        "arena test project does not mount the expected builder module")
+require(arena_server.get("ArenaGreyboxTest", {}).get("$path")
+        == "src/server/ArenaGreyboxTest.server.lua",
+        "arena test project does not mount the expected test bootstrap")
+require((ROOT / "src/server/ArenaGreyboxTest.server.lua").is_file(),
+        "arena test bootstrap source is missing")
+require("ArenaGreybox.Build()" in (ROOT / "src/server/ArenaGreyboxTest.server.lua").read_text(encoding="utf-8"),
+        "dedicated test bootstrap must explicitly build the arena")
+require("ReplicatedStorage" not in arena_tree,
+        "the arena-only test project must not mount unrelated shared/client code")
+require("StarterCharacter" not in json.dumps(arena_tree),
+        "the test place must not replace player avatars")
+
+expected_starter_properties = {
+    "CameraMode": "Classic",
+    "CharacterUseJumpPower": True,
+    "CharacterWalkSpeed": 16,
+    "DevComputerCameraMovementMode": "UserChoice",
+    "DevComputerMovementMode": "UserChoice",
+    "DevTouchCameraMovementMode": "UserChoice",
+    "DevTouchMovementMode": "UserChoice",
+    "LoadCharacterAppearance": True,
+}
+arena_starter_properties = arena_tree.get("StarterPlayer", {}).get("$properties", {})
+for key, value in expected_starter_properties.items():
+    require(arena_starter_properties.get(key) == value,
+            f"arena test StarterPlayer.{key} must be {value!r}")
+
 print("ARENA VALIDATION PASSED")
 print("Geometry: 1 floor, 4 perimeter walls, 4 central pillars.")
 print("Spawns: 8 unique, symmetric positions with verified margins.")
