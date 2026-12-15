@@ -89,6 +89,7 @@ The isolated Phase 3 movement test project now includes:
 - In-progress/applied character state is cleared on character removal and player departure; setup errors are caught and reported rather than silently terminating the server script.
 - `tools/validate_movement.py` checks the Rojo mappings, empty-ID safety gate, R6 guard, run-only replacement, lifecycle/idempotence guards, and absence of a competing `Animator:LoadAnimation()` controller.
 - `docs/R6_RUN_ANIMATION_STUDIO_WORKSHEET.md` provides the frame-by-frame authoring, publishing, and acceptance-test worksheet.
+- `src/server/RunAnimationDiagnostics.server.lua` and `docs/R6_RUN_ANIMATION_DIAGNOSTICS.md` provide a read-only, test-place-only report of the R6 rig, default animation references, and active tracks.
 
 The scaffold is mounted only in `movement-test.project.json`. The main `default.project.json` remains the vanilla baseline. Because the ID is empty, the test place currently keeps Roblox's default run animation. This is intentional.
 

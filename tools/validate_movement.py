@@ -156,6 +156,28 @@ def main() -> None:
             "run animation loop endpoint must duplicate its opening pose")
     print("PASS: custom run override is isolated, R6-only, and gated by a real published asset ID.")
     print("PASS: Studio worksheet matches the 30 FPS frame plan, loop, priority, publishing, and test gates.")
+    diagnostics = read("src/server/RunAnimationDiagnostics.server.lua")
+    diagnostics_doc = read("docs/R6_RUN_ANIMATION_DIAGNOSTICS.md")
+    diagnostics_mapping = server.get("RunAnimationDiagnostics", {})
+    require(diagnostics_mapping.get("$path") == "src/server/RunAnimationDiagnostics.server.lua",
+            "read-only R6 diagnostics mapping incorrect")
+    for token in (
+        "CharacterAppearanceLoaded", "HasAppearanceLoaded", "CharacterRemoving",
+        "PlayerRemoving", "HumanoidRigType.R6", "EXPECTED_R6_PARTS",
+        "EXPECTED_R6_JOINTS", "GetPlayingAnimationTracks()",
+        'getAnimationId(animateScript, "run", "RunAnim")',
+        'getAnimationId(animateScript, "walk", "WalkAnim")',
+        "Currently playing tracks", "STRUCTURE PASS", "Read-only report",
+    ):
+        require(token in diagnostics, f"R6 diagnostics coverage missing: {token}")
+    for forbidden in (":Play(", ":Stop(", ":LoadAnimation(", "AnimationId =",
+                      "WalkSpeed =", "LoadCharacter", "HumanoidDescription"):
+        require(forbidden not in diagnostics,
+                f"diagnostics must remain read-only; found forbidden operation: {forbidden}")
+    for token in ("read-only", "does not", "two-client", "mobile", "r6"):
+        require(token in diagnostics_doc.lower(), f"diagnostics guide missing: {token}")
+    print("PASS: isolated R6 diagnostics report rig parts, joints, Animate references, and active tracks.")
+    print("PASS: diagnostics contain no animation playback, movement mutation, or avatar replacement calls.")
     print("NOTE: Studio, two-client, and real-device tests remain manual.")
 
 
