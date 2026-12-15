@@ -72,7 +72,7 @@ local function diagnoseCharacter(player: Player, character: Model)
 		end
 
 		local lines = {
-			"========== SUPREME BATTLEGROUNDS / R6 ANIMATION DIAGNOSTICS ==========",
+			"[SB R6 DIAGNOSTICS] SUPREME BATTLEGROUNDS / R6 ANIMATION DIAGNOSTICS",
 			"Player: " .. player.Name,
 			"Character: " .. character.Name,
 			"Humanoid RigType: " .. humanoid.RigType.Name,
