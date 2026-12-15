@@ -1,6 +1,6 @@
 # Supreme Battlegrounds — Development Roadmap
 
-> Status: Proposed master roadmap  
+> Status: Phase 1 architecture design prepared; implementation not yet accepted  
 > Project baseline: Vanilla Roblox R6 place  
 > Last reviewed: 2026-12-15  
 > Rule: Do not start the next phase until the current phase's exit criteria are met.
@@ -74,7 +74,7 @@ Exit criteria:
 - R6 confirmed in Studio, not inferred from project files.
 - Baseline checklist recorded as passed.
 
-**Current state:** Project files describe this baseline; the latest GitHub syntax/validation workflow passed. Studio runtime and actual R6/avatar tests remain unverified until Studio playtesting is possible.
+**Current state:** Project files describe this baseline; the latest GitHub syntax/validation workflow passed. Studio runtime and actual R6/avatar tests remain unverified until Studio playtesting is possible. Phase 0 is therefore **Blocked / Not tested**, not complete.
 
 ### Phase 1 — Technical foundation
 
@@ -401,10 +401,11 @@ If a test cannot currently be run because Studio or a suitable device is unavail
 The immediate next actions are:
 
 1. Complete Phase 0 in Studio when access to a computer is available. Until then, keep the baseline unchanged and treat runtime acceptance as blocked.
-2. Review the current repository tree and existing scripts against this roadmap; mark active, inactive, obsolete, and missing items.
-3. Write the Phase 1 architecture and remote-contract documents before reactivating any prototype scripts.
-4. Implement Phase 1 in small commits and require CI to pass.
-5. Only then begin the arena greybox and later phases.
+2. Keep the prototype unmounted. The repository inventory and architecture/remote-contract design are now documented.
+3. Complete Phase 0 Studio acceptance when Studio access is available; do not mark it passed from CI alone.
+4. Implement Phase 1 scaffolding in small commits, preserving the vanilla place until each new entry point is ready for a controlled Studio test.
+5. Migrate prototype behavior service-by-service only after the architecture and remote validation are in place.
+6. Only after the phase gates pass, begin the arena greybox.
 
 ## 6. Official Roblox references
 
