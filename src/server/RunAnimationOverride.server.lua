@@ -132,6 +132,11 @@ end
 Players.PlayerAdded:Connect(onPlayerAdded)
 
 Players.PlayerRemoving:Connect(function(player: Player)
+	local character = player.Character
+	if character then
+		applyingCharacters[character] = nil
+		appliedCharacters[character] = nil
+	end
 	initializedPlayers[player] = nil
 end)
 
