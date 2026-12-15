@@ -37,7 +37,7 @@ jobs:
       - name: Validate Rojo project JSON
         run: python -m json.tool default.project.json > /dev/null
 
-      - name: Validate Rojo mappings and RemoteEvent contracts
+      - name: Validate baseline Rojo mappings and properties
         run: python tools/validate_project.py
 
       - name: Build Roblox place with pinned Rojo
