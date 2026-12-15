@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Static geometry and safety checks for the isolated Arena Greybox module."""
+from __future__ import annotations
+
+import json
+import math
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_PATH = ROOT / "src/server/World/ArenaGreybox.lua"
+PROJECT_PATH = ROOT / "default.project.json"
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise SystemExit(f"ARENA VALIDATION FAILED: {message}")
+
+
+source = SOURCE_PATH.read_text(encoding="utf-8")
+project = json.loads(PROJECT_PATH.read_text(encoding="utf-8"))
+tree = project.get("tree", {})
+
+require("--!strict" in source, "arena builder must use --!strict")
+require('local ROOT_NAME = "SupremeBattlegrounds_ArenaGreybox"' in source,
+        "arena root name changed unexpectedly")
+
+# Keep the normal Roblox baseline active; the arena must stay isolated for now.
+server_scripts = tree.get("ServerScriptService", {})
+require(set(server_scripts.keys()) == {"StandardBaseline"},
+        "only StandardBaseline may be mounted in ServerScriptService")
+require(server_scripts.get("StandardBaseline", {}).get("$path")
+        == "src/server/StandardBaseline.server.lua",
+        "the vanilla baseline server script must remain active")
+require("ReplicatedStorage" not in tree,
+        "custom remotes/client modules must remain unmounted")
+require(not re.search(r"ArenaGreybox", json.dumps(tree)),
+        "ArenaGreybox must not be mounted before Studio acceptance")
+
+# Parse the authored geometry definitions from the Luau source.
+geometry_match = re.search(
+    r"local GEOMETRY_SPECS: \{GeometrySpec\} = \{(.*?)\n\}",
+    source,
+    re.DOTALL,
+)
+require(geometry_match is not None, "could not parse GEOMETRY_SPECS")
+
+geometry_block = geometry_match.group(1)
+geometry_names = re.findall(r'Name = "([^"]+)"', geometry_block)
+expected_geometry_names = {
+    "ArenaFloor",
+    "Boundary_North",
+    "Boundary_South",
+    "Boundary_East",
+    "Boundary_West",
+    "Pillar_NorthWest",
+    "Pillar_NorthEast",
+    "Pillar_SouthWest",
+    "Pillar_SouthEast",
+}
+require(len(geometry_names) == 9, "expected exactly nine geometry definitions")
+require(set(geometry_names) == expected_geometry_names,
+        "geometry names do not match the approved greybox layout")
+
+# Parse and check the eight spawn coordinates.
+spawn_match = re.search(
+    r"local SPAWN_POSITIONS: \{Vector3\} = \{(.*?)\n\}",
+    source,
+    re.DOTALL,
+)
+require(spawn_match is not None, "could not parse SPAWN_POSITIONS")
+spawn_vectors = re.findall(
+    r"Vector3\.new\(\s*(-?\d+(?:\.\d+)?)\s*,\s*"
+    r"(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\)",
+    spawn_match.group(1),
+)
+spawns = [(float(x), float(y), float(z)) for x, y, z in spawn_vectors]
+expected_spawns = [
+    (0.0, 0.5, -64.0),
+    (45.25, 0.5, -45.25),
+    (64.0, 0.5, 0.0),
+    (45.25, 0.5, 45.25),
+    (0.0, 0.5, 64.0),
+    (-45.25, 0.5, 45.25),
+    (-64.0, 0.5, 0.0),
+    (-45.25, 0.5, -45.25),
+]
+require(len(spawns) == 8, "expected exactly eight spawn positions")
+require(spawns == expected_spawns, "spawn coordinates differ from the approved spec")
+require(len(set(spawns)) == 8, "spawn positions must be unique")
+
+# All pads must sit on the floor and form a ring of approximately 64 studs.
+for index, (x, y, z) in enumerate(spawns, start=1):
+    require(math.isclose(y, 0.5, abs_tol=1e-6),
+            f"spawn {index} is not at the approved floor height")
+    radius = math.hypot(x, z)
+    require(63.9 <= radius <= 64.1,
+            f"spawn {index} is outside the approved spawn ring")
+
+# Check the spawn-pad edges remain comfortably inside the inner wall face.
+# Floor half-extent is 88; wall inner face is at 84; spawn half-size is 4.
+inner_wall_face = 84.0
+spawn_half_size = 4.0
+for index, (x, _y, z) in enumerate(spawns, start=1):
+    wall_margin = min(inner_wall_face - abs(x), inner_wall_face - abs(z)) - spawn_half_size
+    require(wall_margin >= 15.0,
+            f"spawn {index} is too close to the arena boundary")
+
+# Check clearance between each spawn pad and every pillar footprint.
+pillar_centres = [(-30.0, -30.0), (30.0, -30.0), (-30.0, 30.0), (30.0, 30.0)]
+pillar_half_extent = 4.0
+for index, (sx, _sy, sz) in enumerate(spawns, start=1):
+    for px, pz in pillar_centres:
+        dx = max(abs(sx - px) - pillar_half_extent - spawn_half_size, 0.0)
+        dz = max(abs(sz - pz) - pillar_half_extent - spawn_half_size, 0.0)
+        clearance = math.hypot(dx, dz)
+        require(clearance >= 10.0,
+                f"spawn {index} is too close to a central pillar")
+
+# Geometry must be static and queryable; touch behavior is intentionally absent.
+solid_builder = source.split("local function makeSolidPart", 1)[1].split(
+    "local function makeSpawn", 1
+)[0]
+spawn_builder = source.split("local function makeSpawn", 1)[1].split(
+    "local function countChildrenOfClass", 1
+)[0]
+for block_name, block in (("solid geometry", solid_builder), ("spawn pads", spawn_builder)):
+    require("Anchored = true" in block, f"{block_name} must be anchored")
+    require("CanCollide = true" in block, f"{block_name} must remain collidable")
+    require("CanTouch = false" in block, f"{block_name} must not create touch behavior")
+    require("CanQuery = true" in block, f"{block_name} must remain queryable")
+
+for required in (
+    "spawn.Neutral = true",
+    "spawn.Enabled = true",
+    "spawn.AllowTeamChangeOnTouch = false",
+    'local geometry = Instance.new("Folder")',
+    'local spawns = Instance.new("Folder")',
+    "validateExistingArena(root)",
+    'local baseplate = Workspace:FindFirstChild("Baseplate")',
+    "baseplate:Destroy()",
+    "root:Destroy()",
+):
+    require(required in source, f"builder is missing required safety behavior: {required}")
+
+require("spawn.Duration =" not in source,
+        "spawn protection duration must remain at the engine default in Phase 2")
+require('Instance.new("Humanoid")' not in source,
+        "the map builder must not create custom characters or NPCs")
+require('Instance.new("Script")' not in source,
+        "the map builder must not inject scripts into Workspace")
+require("ParticleEmitter" not in source and "Trail" not in source,
+        "Phase 2 map must not add effects")
+require("Workspace.Gravity =" not in source,
+        "the arena builder must not modify global gravity")
+
+# Baseplate replacement is opt-in and must happen only after successful validation.
+validation_index = source.index("validateExistingArena(root)", source.index("function ArenaGreybox.Build"))
+replacement_index = source.index("optionallyReplaceDefaultBaseplate(shouldReplaceBaseplate)", validation_index)
+require(replacement_index > validation_index,
+        "default Baseplate may only be replaced after arena geometry validation")
+
+print("ARENA VALIDATION PASSED")
+print("Geometry: 1 floor, 4 perimeter walls, 4 central pillars.")
+print("Spawns: 8 unique, symmetric positions with verified margins.")
+print("Physics: anchored, collidable, non-touch, queryable static parts.")
+print("Safety: module remains unmounted; Baseplate replacement is opt-in.")
