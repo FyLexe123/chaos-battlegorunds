@@ -12,8 +12,8 @@ The repository has a safe minimal baseline active and a useful amount of prototy
 - Previous combat, HUD, movement, stats, and test-world code remains in the repository but is unmounted.
 - The existing server prototype is a 661-line combined bootstrap with remote setup, movement, combat, character lifecycle, and session stats in one module.
 - The existing client combat controller is a 562-line combined input, prediction, animation, remote, and presentation controller.
-- Existing syntax CI parses all Lua files, validates project JSON, runs the baseline project validator, and builds an .rbxl artifact.
-- The current workflow step name says it validates RemoteEvent contracts, but `tools/validate_project.py` currently validates baseline mount paths/properties and does not validate a remote catalog. This label should be corrected until a real remote-contract validator exists.
+- CI parses all Lua files, validates both project JSON files, runs baseline and arena geometry/safety validators, and builds both the normal place and a separate arena test place.
+- The baseline validator checks only the active vanilla project's mappings/properties; the arena validator checks geometry dimensions, spawn coordinates/clearances, builder safety, and test-project mappings.
 - No Roblox Studio runtime, two-client, real mobile, or R6 appearance test can be inferred from CI.
 
 ## 2. Active runtime inventory
@@ -24,6 +24,9 @@ The repository has a safe minimal baseline active and a useful amount of prototy
 | `src/server/StandardBaseline.server.lua` | Mounted | Keep as temporary baseline entry |
 | `StarterPlayer` properties in Rojo project | Mounted | Keep normal Roblox behavior and appearance loading |
 | `ReplicatedStorage` | Not mounted | Correct for vanilla baseline; add only when needed |
+| `arena-test.project.json` | Separate test place configuration | Use only for isolated arena verification |
+| `src/server/World/ArenaGreybox.lua` | Unmounted by main place; mounted by arena test project | Keep isolated until Phase 0/1 gates and Studio tests pass |
+| `src/server/ArenaGreyboxTest.server.lua` | Mounted only in arena test place | Explicit test-only startup entry |
 | Custom `StarterPlayerScripts` | Not mounted | Correct for vanilla baseline |
 | Custom remotes | Not mounted | Correct for vanilla baseline |
 
@@ -74,9 +77,9 @@ The old server bootstrap automatically invokes `StudioTestWorld.Build()` wheneve
 
 The existing shared Config combines movement values, combat damage/force values, and animation asset IDs. Shared modules replicate to clients when placed in ReplicatedStorage. Keep only safe values shared; move authoritative combat tuning and abuse-control thresholds to server-only modules.
 
-### Finding F — CI naming overstates coverage
+### Finding F — CI coverage boundaries
 
-The workflow step currently named “Validate Rojo mappings and RemoteEvent contracts” invokes a validator that does not inspect a RemoteEvent catalog. Rename the step to match what is tested. Add contract validation only after the remote catalog has an explicit machine-readable source of truth.
+The workflow label was corrected to “Validate baseline Rojo mappings and properties”. Remote contracts remain design documentation and are not yet machine-validated. The arena validator is a separate check and does not claim to prove Studio runtime behavior.
 
 ### Finding G — Runtime verification remains blocked
 
@@ -101,3 +104,14 @@ The intended target has one server bootstrap, one client bootstrap, server-only 
 ## 7. Audit limitations
 
 This audit is based on the GitHub main-branch file tree and the source/document files reviewed on the audit date. It is not a live Roblox Studio runtime inspection. Asset permissions, actual avatar appearance, published animation availability, in-game network behavior, and real-device performance have not been tested here.
+
+
+## 8. Phase 2 arena package
+
+- `docs/ARENA_GREYBOX_SPEC.md` defines the symmetrical 176 × 176 greybox, four perimeter walls, four central pillars, eight neutral spawn points, and explicit exit criteria.
+- `src/server/World/ArenaGreybox.lua` builds the map as an idempotent module. It is not mounted in the main baseline place.
+- `src/server/ArenaGreyboxTest.server.lua` is the only auto-running test entry point and is mounted only by `arena-test.project.json`.
+- `tools/validate_arena.py` checks layout names, dimensions, positions, spawn ring, spawn clearances, physics flags, baseline isolation, and the dedicated test-project mapping.
+- CI builds and uploads `SupremeBattlegrounds-ArenaGreybox-Test` separately from the baseline artifact.
+
+The latest successful verification run is [49552659875](https://github.com/FyLexe123/chaos-battlegorunds/actions/runs/49552659875). This is source/CI evidence only. Studio multi-client, player avatar collision, actual spawn distribution, and real-phone movement remain untested; Phase 2 must not be marked complete yet.
