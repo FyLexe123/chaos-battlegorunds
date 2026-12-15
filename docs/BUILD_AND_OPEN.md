@@ -10,7 +10,10 @@ The GitHub Actions workflow builds `SupremeBattlegrounds.rbxl` with the pinned R
    - Download **SupremeBattlegrounds-Roblox-Place** for the plain vanilla baseline.
    - Download **SupremeBattlegrounds-ArenaGreybox-Test** for the isolated Phase 2 arena test place.
 4. Extract the downloaded ZIP.
-5. Open `SupremeBattlegrounds.rbxl` in Roblox Studio using File → Open.
+5. Open the matching place file in Roblox Studio using File → Open:
+   - `SupremeBattlegrounds.rbxl` for the vanilla baseline.
+   - `SupremeBattlegrounds-ArenaGreybox-Test.rbxl` for the Phase 2 arena.
+6. In Studio Avatar Settings, choose **R6 Only** and **Movement → Animation Packs → Standard R6** for the arena test place. Keep player appearance loading enabled.
 
 The workflow artifact is retained for 30 days. If it has expired, open the Actions workflow, choose **Run workflow**, and start a fresh build from the `main` branch.
 
