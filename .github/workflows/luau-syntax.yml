@@ -59,10 +59,24 @@ jobs:
           rojo build default.project.json -o build/SupremeBattlegrounds.rbxl
           test -s build/SupremeBattlegrounds.rbxl
 
+      - name: Build isolated arena greybox test place
+        run: |
+          set -euo pipefail
+          rojo build arena-test.project.json -o build/SupremeBattlegrounds-ArenaGreybox-Test.rbxl
+          test -s build/SupremeBattlegrounds-ArenaGreybox-Test.rbxl
+
       - name: Upload Roblox Studio place artifact
         uses: actions/upload-artifact@v4
         with:
           name: SupremeBattlegrounds-Roblox-Place
           path: build/SupremeBattlegrounds.rbxl
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload arena greybox Studio test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SupremeBattlegrounds-ArenaGreybox-Test
+          path: build/SupremeBattlegrounds-ArenaGreybox-Test.rbxl
           if-no-files-found: error
           retention-days: 30
