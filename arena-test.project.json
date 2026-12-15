@@ -1,0 +1,28 @@
+{
+  "name": "SupremeBattlegroundsArenaGreyboxTest",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "World": {
+        "ArenaGreybox": {
+          "$path": "src/server/World/ArenaGreybox.lua"
+        }
+      },
+      "ArenaGreyboxTest": {
+        "$path": "src/server/ArenaGreyboxTest.server.lua"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMode": "Classic",
+        "CharacterUseJumpPower": true,
+        "CharacterWalkSpeed": 16,
+        "DevComputerCameraMovementMode": "UserChoice",
+        "DevComputerMovementMode": "UserChoice",
+        "DevTouchCameraMovementMode": "UserChoice",
+        "DevTouchMovementMode": "UserChoice",
+        "LoadCharacterAppearance": true
+      }
+    }
+  }
+}
