@@ -62,6 +62,31 @@ require(len(geometry_names) == 9, "expected exactly nine geometry definitions")
 require(set(geometry_names) == expected_geometry_names,
         "geometry names do not match the approved greybox layout")
 
+# Verify exact world dimensions and placement, not only object counts.
+expected_geometry_specs = {
+    "ArenaFloor": ("Vector3.new(176, 4, 176)", "Vector3.new(0, -2, 0)"),
+    "Boundary_North": ("Vector3.new(176, 20, 4)", "Vector3.new(0, 10, -86)"),
+    "Boundary_South": ("Vector3.new(176, 20, 4)", "Vector3.new(0, 10, 86)"),
+    "Boundary_East": ("Vector3.new(4, 20, 176)", "Vector3.new(86, 10, 0)"),
+    "Boundary_West": ("Vector3.new(4, 20, 176)", "Vector3.new(-86, 10, 0)"),
+    "Pillar_NorthWest": ("Vector3.new(8, 8, 8)", "Vector3.new(-30, 4, -30)"),
+    "Pillar_NorthEast": ("Vector3.new(8, 8, 8)", "Vector3.new(30, 4, -30)"),
+    "Pillar_SouthWest": ("Vector3.new(8, 8, 8)", "Vector3.new(-30, 4, 30)"),
+    "Pillar_SouthEast": ("Vector3.new(8, 8, 8)", "Vector3.new(30, 4, 30)"),
+}
+for name, (expected_size, expected_position) in expected_geometry_specs.items():
+    entry_match = re.search(
+        r'\{\s*Name = "' + re.escape(name) + r'",(.*?)\n    \},',
+        geometry_block,
+        re.DOTALL,
+    )
+    require(entry_match is not None, f"missing geometry definition: {name}")
+    entry = entry_match.group(1)
+    require(f"Size = {expected_size}" in entry,
+            f"{name} has an unexpected size")
+    require(f"Position = {expected_position}" in entry,
+            f"{name} has an unexpected position")
+
 # Parse and check the eight spawn coordinates.
 spawn_match = re.search(
     r"local SPAWN_POSITIONS: \{Vector3\} = \{(.*?)\n\}",
@@ -153,6 +178,17 @@ require("ParticleEmitter" not in source and "Trail" not in source,
         "Phase 2 map must not add effects")
 require("Workspace.Gravity =" not in source,
         "the arena builder must not modify global gravity")
+
+require(source.count("baseplate:Destroy()") == 1,
+        "only the exact default Baseplate may be destroyed")
+require(source.count("root:Destroy()") == 1,
+        "rollback may destroy only the partial arena root")
+require("Workspace:ClearAllChildren()" not in source,
+        "builder must not clear Workspace")
+require("validateExistingArena(existing)" in source,
+        "repeated builds must validate the existing arena before reuse")
+require("options.ReplaceDefaultBaseplate == true" in source,
+        "Baseplate replacement must require an explicit true option")
 
 # Baseplate replacement is opt-in and must happen only after successful validation.
 validation_index = source.index("validateExistingArena(root)", source.index("function ArenaGreybox.Build"))
