@@ -4,6 +4,7 @@
     "$className": "DataModel",
     "ServerScriptService": {
       "World": {
+        "$className": "Folder",
         "ArenaGreybox": {
           "$path": "src/server/World/ArenaGreybox.lua"
         }
