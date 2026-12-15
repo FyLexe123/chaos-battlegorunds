@@ -68,6 +68,9 @@
       },
       "RunAnimationOverride": {
         "$path": "src/server/RunAnimationOverride.server.lua"
+      },
+      "RunAnimationDiagnostics": {
+        "$path": "src/server/RunAnimationDiagnostics.server.lua"
       }
     },
     "StarterPlayer": {
