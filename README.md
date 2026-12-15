@@ -25,15 +25,31 @@ Every player keeps the avatar they designed and equipped on their Roblox account
 2. Verify normal avatar appearance, spawn, camera, movement, reset, and mobile controls.
 3. Only after the vanilla baseline is verified, reintroduce game systems one at a time.
 
+## Phase 2 arena test package
+
+The main `default.project.json` remains the plain Roblox baseline. The arena is built in a separate test place through `arena-test.project.json`; it does not replace or modify the main place.
+
+- Greybox layout: 176 × 176 studs, four perimeter walls, four central pillars, and eight neutral perimeter spawns.
+- Builder: `src/server/World/ArenaGreybox.lua` — an explicitly invoked, idempotent module.
+- Test entry point: `src/server/ArenaGreyboxTest.server.lua` — mounted only by the arena test project.
+- Test project: `arena-test.project.json`.
+- CI artifact: `SupremeBattlegrounds-ArenaGreybox-Test`.
+
+The geometry and project are statically validated and built in CI. Roblox Studio multiplayer and real-phone tests are still required before the arena is accepted as complete.
+
 ## Project layout
 
-- src/server/StandardBaseline.server.lua — active Baseplate + SpawnLocation setup.
-- src/shared, src/client, and the previous server modules — retained as inactive development material until the baseline is verified.
-- docs — setup, design, audit, and roadmap documents.
+- `default.project.json` — main vanilla baseline project.
+- `src/server/StandardBaseline.server.lua` — active Baseplate + SpawnLocation setup.
+- `src/server/World/ArenaGreybox.lua` — isolated Phase 2 map builder; not mounted by the main project.
+- `src/server/ArenaGreyboxTest.server.lua` and `arena-test.project.json` — dedicated arena test place only.
+- `src/shared`, `src/client`, and previous combat modules — inactive development material.
+- `docs` — setup, design, audit, and roadmap documents.
 
 ## Documentation
 
 - [Standard Roblox baseline setup](docs/ROBLOX_BASELINE_SETUP.md)
+- [Arena greybox specification and acceptance tests](docs/ARENA_GREYBOX_SPEC.md)
 - [HUD specification](docs/SUPREME_BATTLEGROUNDS_UI_SPEC.md)
 - [Master game design and technical plan](docs/MASTER_GAME_PLAN.md)
 - [Studio test checklist](docs/STUDIO_TEST_CHECKLIST.md)
