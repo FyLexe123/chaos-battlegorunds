@@ -174,7 +174,7 @@ def main() -> None:
                       "WalkSpeed =", "LoadCharacter", "HumanoidDescription"):
         require(forbidden not in diagnostics,
                 f"diagnostics must remain read-only; found forbidden operation: {forbidden}")
-    for token in ("read-only", "does not", "two-client", "mobile", "R6"):
+    for token in ("read-only", "does not", "two-client", "mobile", "r6"):
         require(token in diagnostics_doc.lower(), f"diagnostics guide missing: {token}")
     print("PASS: isolated R6 diagnostics report rig parts, joints, Animate references, and active tracks.")
     print("PASS: diagnostics contain no animation playback, movement mutation, or avatar replacement calls.")
