@@ -210,7 +210,7 @@ def main() -> None:
     require("ResetOnSpawn = false" in hud, "HUD must persist across character respawns")
     require("Native health" in hud or "Native health" in hud_doc,
             "native health display preservation must be documented")
-    for token in ("Studio", "portrait", "landscape", "gamepad", "touch", "not completed"):
+    for token in ("studio", "portrait", "landscape", "gamepad", "touch", "not completed"):
         require(token in hud_doc.lower(), f"HUD manual release gates missing: {token}")
     print("PASS: adaptive HUD test place is isolated and preserves the vanilla avatar/movement baseline.")
     print("PASS: HUD adapts to PreferredInput, viewport size, and orientation using Roblox safe insets.")
