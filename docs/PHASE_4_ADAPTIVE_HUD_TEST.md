@@ -55,4 +55,4 @@ These are NOT completed by static checks:
 9. Verify character respawn does not duplicate ScreenGuis (ResetOnSpawn=false).
 10. Capture screenshots for each viewport and inspect clipping, contrast, text truncation, and touch reach.
 
-Do not merge into the main place until these Studio/device gates are reviewed. Static validation is not a substitute for runtime testing.
+Do not merge into the main place until these Studio/device gates are reviewed. Static validation is not a substitute for runtime testing. The static validator also checks that this test place remains separate from the main place and that the HUD contains no combat RemoteEvent calls.
