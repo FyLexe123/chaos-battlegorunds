@@ -204,9 +204,14 @@ def main() -> None:
         "math.clamp(rawValue, 0, 100)", "abilityNames",
     ):
         require(token in hud, f"adaptive HUD requirement missing: {token}")
-    for forbidden in (":FireServer(", "RemoteEvent", "Humanoid.Health =",
+    for forbidden in ("RemoteEvent", "Humanoid.Health =",
                       "LoadCharacter(", "HumanoidDescription", "WalkSpeed ="):
         require(forbidden not in hud, f"presentation HUD must not perform gameplay/avatar mutation: {forbidden}")
+    require(hud.count(":FireServer(") == 2,
+            "HUD may send only the two allow-listed moveset selection requests")
+    require("FireServer(MovesetConfig.DEFAULT_MOVESET)" in hud
+            and "FireServer(MovesetConfig.EARLY_ACCESS_MOVESET)" in hud,
+            "HUD selection requests must use shared allow-listed identifiers")
     require("ResetOnSpawn = false" in hud, "HUD must persist across character respawns")
     require("Native health" in hud or "Native health" in hud_doc,
             "native health display preservation must be documented")
