@@ -1,0 +1,28 @@
+{
+  "name": "SupremeBattlegroundsHUDTest",
+  "tree": {
+    "$className": "DataModel",
+    "ServerScriptService": {
+      "StandardBaseline": {
+        "$path": "src/server/StandardBaseline.server.lua"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMode": "Classic",
+        "CharacterUseJumpPower": true,
+        "CharacterWalkSpeed": 16,
+        "DevComputerCameraMovementMode": "UserChoice",
+        "DevComputerMovementMode": "UserChoice",
+        "DevTouchCameraMovementMode": "UserChoice",
+        "DevTouchMovementMode": "UserChoice",
+        "LoadCharacterAppearance": true
+      },
+      "StarterPlayerScripts": {
+        "SupremeBattlegroundsHUD": {
+          "$path": "src/client/HUD.client.lua"
+        }
+      }
+    }
+  }
+}

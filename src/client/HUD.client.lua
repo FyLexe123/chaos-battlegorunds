@@ -1,6 +1,7 @@
 --!strict
--- Supreme Battlegrounds: minimal, responsive combat HUD.
--- Roblox's native health display remains enabled. Combat authority stays server-side.
+-- Supreme Battlegrounds: adaptive, presentation-only combat HUD.
+-- Native health, movement, camera, and avatar controls remain Roblox-owned.
+-- Ability slots are intentionally non-interactive until the server ability service exists.
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -8,7 +9,6 @@ local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-local touchMode = UserInputService.TouchEnabled
 
 local COLORS = {
     Panel = Color3.fromRGB(17, 20, 27),
@@ -51,17 +51,14 @@ end
 local gui = Instance.new("ScreenGui")
 gui.Name = "SupremeBattlegroundsHUD"
 gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = false
 gui.DisplayOrder = 20
 gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.Parent = playerGui
 
--- Top-right quick controls: Character / Settings / Emotes.
 local quickBar = Instance.new("Frame")
 quickBar.Name = "QuickControls"
 quickBar.AnchorPoint = Vector2.new(1, 0)
 quickBar.Position = UDim2.new(1, -16, 0, 12)
-quickBar.Size = UDim2.fromOffset(if touchMode then 150 else 166, if touchMode then 46 else 48)
 quickBar.BackgroundTransparency = 1
 quickBar.Parent = gui
 
@@ -75,8 +72,7 @@ quickLayout.Parent = quickBar
 local panel = Instance.new("Frame")
 panel.Name = "QuickPanel"
 panel.AnchorPoint = Vector2.new(1, 0)
-panel.Position = UDim2.new(1, -16, 0, if touchMode then 66 else 70)
-panel.Size = UDim2.fromOffset(if touchMode then 236 else 276, 142)
+panel.Position = UDim2.new(1, -16, 0, 70)
 panel.BackgroundColor3 = COLORS.Panel
 panel.BackgroundTransparency = 0.06
 panel.Visible = false
@@ -110,28 +106,28 @@ panelBody.TextYAlignment = Enum.TextYAlignment.Top
 
 local panelCopy = {
     Character = {
-        Title = "CHARACTER",
-        Body = "Your last-used character is selected automatically. The character roster will appear here.",
+        Title = "MOVESET",
+        Body = "Choose a moveset, not a body or avatar. Your Roblox avatar stays equipped. Moveset selection will be connected to the server selection service.",
     },
     Settings = {
         Title = "SETTINGS",
-        Body = "Graphics, audio, camera and control options will live here. Platform-specific controls will remain easy to reach.",
+        Body = "Graphics, audio, camera and control options. AutoRun is available in the isolated movement test; full settings integration is a later step.",
     },
     Emotes = {
         Title = "EMOTES",
-        Body = "Your emote wheel will open from here. Emotes will not interrupt normal movement or combat input.",
+        Body = "Emote playback will be connected here. Emotes must not interrupt normal movement or combat input.",
     },
 }
 
 local function showPanel(kind: string)
     local content = panelCopy[kind]
-    if not content then return end
-
+    if not content then
+        return
+    end
     if panel.Visible and panelTitle.Text == content.Title then
         panel.Visible = false
         return
     end
-
     panelTitle.Text = content.Title
     panelBody.Text = content.Body
     panel.Visible = true
@@ -144,12 +140,10 @@ end)
 local function quickButton(name: string, glyph: string, kind: string)
     local button = Instance.new("TextButton")
     button.Name = name
-    button.Size = UDim2.fromOffset(if touchMode then 44 else 50, if touchMode then 44 else 46)
     button.BackgroundColor3 = COLORS.Panel
     button.BackgroundTransparency = 0.1
     button.Text = glyph
     button.TextColor3 = COLORS.Text
-    button.TextSize = if touchMode then 21 else 23
     button.Font = Enum.Font.GothamSemibold
     button.AutoButtonColor = true
     button.Parent = quickBar
@@ -158,60 +152,52 @@ local function quickButton(name: string, glyph: string, kind: string)
     button.Activated:Connect(function()
         showPanel(kind)
     end)
+    return button
 end
 
 quickButton("CharacterButton", "◇", "Character")
 quickButton("SettingsButton", "⚙", "Settings")
 quickButton("EmotesButton", "☺", "Emotes")
 
--- Bottom-right ability row. These are presentation slots until the ability
--- service is connected; they deliberately do not send gameplay requests.
-local slotSize = if touchMode then 53 else 59
-local slotGap = if touchMode then 6 else 8
-local slotsWidth = slotSize * 4 + slotGap * 3
+local abilityContainer = Instance.new("Frame")
+abilityContainer.Name = "AbilitySlots"
+abilityContainer.AnchorPoint = Vector2.new(1, 1)
+abilityContainer.BackgroundTransparency = 1
+abilityContainer.Parent = gui
 
-local skillRow = Instance.new("Frame")
-skillRow.Name = "AbilitySlots"
-skillRow.AnchorPoint = Vector2.new(1, 1)
-skillRow.Position = UDim2.new(1, -16, 1, -18)
-skillRow.Size = UDim2.fromOffset(slotsWidth, slotSize)
-skillRow.BackgroundTransparency = 1
-skillRow.Parent = gui
+local abilityGrid = Instance.new("UIGridLayout")
+abilityGrid.SortOrder = Enum.SortOrder.LayoutOrder
+abilityGrid.Parent = abilityContainer
 
-local skillLayout = Instance.new("UIListLayout")
-skillLayout.FillDirection = Enum.FillDirection.Horizontal
-skillLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
-skillLayout.VerticalAlignment = Enum.VerticalAlignment.Center
-skillLayout.Padding = UDim.new(0, slotGap)
-skillLayout.Parent = skillRow
+local abilityNames = { "PASSING BY", "LOOSE CHANGE", "NOT NOW", "JUST A STEP" }
+local abilitySlots = {}
 
-for index = 1, 4 do
+for index, abilityName in ipairs(abilityNames) do
     local slot = Instance.new("Frame")
     slot.Name = "Ability" .. tostring(index)
-    slot.Size = UDim2.fromOffset(slotSize, slotSize)
     slot.BackgroundColor3 = COLORS.Panel
     slot.BackgroundTransparency = 0.08
-    slot.Parent = skillRow
+    slot.LayoutOrder = index
+    slot.Parent = abilityContainer
     corner(slot, 10)
     stroke(slot, COLORS.Stroke, 0.24)
 
-    local key = label(slot, "Key", tostring(index), 18, COLORS.Text)
+    local key = label(slot, "Key", tostring(index), 17, COLORS.Text)
     key.TextXAlignment = Enum.TextXAlignment.Center
-    key.Position = UDim2.fromOffset(0, 5)
-    key.Size = UDim2.new(1, 0, 0, 25)
+    key.Position = UDim2.fromOffset(0, 4)
+    key.Size = UDim2.new(1, 0, 0, 23)
 
-    local caption = label(slot, "Caption", "SKILL", 8, COLORS.Muted)
+    local caption = label(slot, "Caption", abilityName, 8, COLORS.Muted)
     caption.TextXAlignment = Enum.TextXAlignment.Center
-    caption.Position = UDim2.new(0, 0, 1, -19)
-    caption.Size = UDim2.new(1, 0, 0, 13)
+    caption.TextTruncate = Enum.TextTruncate.AtEnd
+    caption.Position = UDim2.new(0, 3, 1, -19)
+    caption.Size = UDim2.new(1, -6, 0, 13)
+    table.insert(abilitySlots, slot)
 end
 
--- Ultimate meter sits immediately above the four ability slots.
 local ultimate = Instance.new("Frame")
 ultimate.Name = "UltimateMeter"
 ultimate.AnchorPoint = Vector2.new(1, 1)
-ultimate.Position = UDim2.new(1, -16, 1, -(18 + slotSize + 8))
-ultimate.Size = UDim2.fromOffset(slotsWidth, 27)
 ultimate.BackgroundTransparency = 1
 ultimate.Parent = gui
 
@@ -227,7 +213,6 @@ ultimatePercent.Size = UDim2.new(0.4, 0, 0, 12)
 local track = Instance.new("Frame")
 track.Name = "Track"
 track.Position = UDim2.fromOffset(0, 15)
-track.Size = UDim2.new(1, 0, 0, 8)
 track.BackgroundColor3 = COLORS.Track
 track.BorderSizePixel = 0
 track.Parent = ultimate
@@ -253,6 +238,72 @@ local function updateUltimate()
 end
 
 player:GetAttributeChangedSignal("UltimateCharge"):Connect(updateUltimate)
+
+local function applyResponsiveLayout()
+    local camera = workspace.CurrentCamera
+    if not camera then
+        return
+    end
+
+    local viewport = camera.ViewportSize
+    local isPortrait = viewport.Y > viewport.X
+    local isNarrow = viewport.X < 760
+    local compact = isPortrait or isNarrow
+    local touchPreferred = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+    local buttonSize = if touchPreferred then 46 else 50
+    local abilitySize = if touchPreferred then 58 else 62
+    local gap = if touchPreferred then 6 else 8
+
+    quickBar.Size = UDim2.fromOffset(buttonSize * 3 + 14, buttonSize)
+    for _, child in ipairs(quickBar:GetChildren()) do
+        if child:IsA("TextButton") then
+            child.Size = UDim2.fromOffset(buttonSize, buttonSize)
+            child.TextSize = if touchPreferred then 21 else 23
+        end
+    end
+
+    panel.Position = UDim2.new(1, -16, 0, buttonSize + 22)
+    panel.Size = UDim2.fromOffset(if compact then 236 else 276, 142)
+
+    local columns = if compact then 2 else 4
+    local rows = if compact then 2 else 1
+    local slotGap = gap
+    local clusterWidth = columns * abilitySize + (columns - 1) * slotGap
+    local clusterHeight = rows * abilitySize + (rows - 1) * slotGap
+
+    abilityContainer.Position = UDim2.new(1, -16, 1, -18)
+    abilityContainer.Size = UDim2.fromOffset(clusterWidth, clusterHeight)
+    abilityGrid.CellSize = UDim2.fromOffset(abilitySize, abilitySize)
+    abilityGrid.CellPadding = UDim2.fromOffset(slotGap, slotGap)
+    abilityGrid.FillDirectionMaxCells = columns
+
+    ultimate.Position = UDim2.new(1, -16, 1, -(18 + clusterHeight + 8))
+    ultimate.Size = UDim2.fromOffset(clusterWidth, 27)
+    track.Size = UDim2.new(1, 0, 0, 8)
+
+    for _, slot in ipairs(abilitySlots) do
+        slot.Size = UDim2.fromOffset(abilitySize, abilitySize)
+    end
+end
+
+local viewportConnection: RBXScriptConnection? = nil
+
+local function bindCamera()
+    if viewportConnection then
+        viewportConnection:Disconnect()
+        viewportConnection = nil
+    end
+
+    local camera = workspace.CurrentCamera
+    if camera then
+        viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyResponsiveLayout)
+    end
+    applyResponsiveLayout()
+end
+
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(applyResponsiveLayout)
+bindCamera()
 updateUltimate()
 
-print("[SUPREME BATTLEGROUNDS] Minimal responsive HUD initialized.")
+print("[SUPREME BATTLEGROUNDS] Adaptive presentation HUD initialized.")

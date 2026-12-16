@@ -180,6 +180,43 @@ def main() -> None:
     print("PASS: diagnostics contain no animation playback, movement mutation, or avatar replacement calls.")
     print("NOTE: Studio, two-client, and real-device tests remain manual.")
 
+    # Phase 4 adaptive HUD: isolated place only; no combat actions are wired.
+    ui_project = load("ui-test.project.json")
+    ui_tree = ui_project.get("tree", {})
+    require(ui_project.get("name") == "SupremeBattlegroundsHUDTest", "HUD test project name mismatch")
+    ui_base = ui_tree.get("ServerScriptService", {}).get("StandardBaseline", {})
+    require(ui_base.get("$path") == "src/server/StandardBaseline.server.lua",
+            "HUD test must use the standard baseline")
+    ui_starter = ui_tree.get("StarterPlayer", {})
+    ui_props = ui_starter.get("$properties", {})
+    require(ui_props.get("LoadCharacterAppearance") is True, "HUD test must preserve player avatar appearance")
+    require(ui_props.get("CharacterWalkSpeed") == 16 and ui_props.get("CameraMode") == "Classic",
+            "HUD test must preserve baseline movement/camera defaults")
+    hud_mapping = ui_starter.get("StarterPlayerScripts", {}).get("SupremeBattlegroundsHUD", {})
+    require(hud_mapping.get("$path") == "src/client/HUD.client.lua", "HUD test script mapping incorrect")
+    hud = read("src/client/HUD.client.lua")
+    hud_doc = read("docs/PHASE_4_ADAPTIVE_HUD_TEST.md")
+    for token in (
+        "Enum.ScreenInsets.CoreUISafeInsets", "UserInputService.PreferredInput",
+        'GetPropertyChangedSignal("PreferredInput")', "ViewportSize",
+        "isPortrait", "FillDirectionMaxCells", "Enum.PreferredInput.Touch",
+        "closeButton.Activated", "button.Activated", "UltimateCharge",
+        "math.clamp(rawValue, 0, 100)", "abilityNames",
+    ):
+        require(token in hud, f"adaptive HUD requirement missing: {token}")
+    for forbidden in (":FireServer(", "RemoteEvent", "Humanoid.Health =",
+                      "LoadCharacter(", "HumanoidDescription", "WalkSpeed ="):
+        require(forbidden not in hud, f"presentation HUD must not perform gameplay/avatar mutation: {forbidden}")
+    require("ResetOnSpawn = false" in hud, "HUD must persist across character respawns")
+    require("Native health" in hud or "Native health" in hud_doc,
+            "native health display preservation must be documented")
+    for token in ("studio", "portrait", "landscape", "gamepad", "touch", "not completed"):
+        require(token in hud_doc.lower(), f"HUD manual release gates missing: {token}")
+    print("PASS: adaptive HUD test place is isolated and preserves the vanilla avatar/movement baseline.")
+    print("PASS: HUD adapts to PreferredInput, viewport size, and orientation using Roblox safe insets.")
+    print("PASS: HUD contains no ability RemoteEvent calls or avatar/movement mutation.")
+    print("NOTE: Roblox Studio viewport, touch, and gamepad runtime tests remain manual.")
+
 
 if __name__ == "__main__":
     main()
