@@ -1,0 +1,54 @@
+{
+  "name": "SupremeBattlegroundsPhase5MovesetTest",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": {
+        "$className": "Folder",
+        "MovesetConfig": {
+          "$path": "src/shared/MovesetConfig.lua"
+        }
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "MovesetRequest": {
+          "$className": "RemoteEvent"
+        },
+        "MovesetState": {
+          "$className": "RemoteEvent"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "StandardBaseline": {
+        "$path": "src/server/StandardBaseline.server.lua"
+      },
+      "Services": {
+        "$className": "Folder",
+        "MovesetService": {
+          "$path": "src/server/Services/MovesetService.lua"
+        }
+      },
+      "MovesetTest": {
+        "$path": "src/server/MovesetTest.server.lua"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMode": "Classic",
+        "CharacterUseJumpPower": true,
+        "CharacterWalkSpeed": 16,
+        "DevComputerCameraMovementMode": "UserChoice",
+        "DevComputerMovementMode": "UserChoice",
+        "DevTouchCameraMovementMode": "UserChoice",
+        "DevTouchMovementMode": "UserChoice",
+        "LoadCharacterAppearance": true
+      },
+      "StarterPlayerScripts": {
+        "SupremeBattlegroundsHUD": {
+          "$path": "src/client/HUD.client.lua"
+        }
+      }
+    }
+  }
+}
