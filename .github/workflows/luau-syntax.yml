@@ -82,6 +82,13 @@ jobs:
           rojo build ui-test.project.json -o build/SupremeBattlegrounds-Phase4-Adaptive-HUD-Test.rbxl
           test -s build/SupremeBattlegrounds-Phase4-Adaptive-HUD-Test.rbxl
 
+      - name: Build isolated Phase 5 moveset selection test place
+        run: |
+          set -euo pipefail
+          python -m json.tool moveset-test.project.json > /dev/null
+          rojo build moveset-test.project.json -o build/SupremeBattlegrounds-Phase5-Moveset-Test.rbxl
+          test -s build/SupremeBattlegrounds-Phase5-Moveset-Test.rbxl
+
       - name: Upload Roblox Studio place artifact
         uses: actions/upload-artifact@v4
         with:
@@ -112,5 +119,13 @@ jobs:
         with:
           name: SupremeBattlegrounds-Phase4-Adaptive-HUD-Test
           path: build/SupremeBattlegrounds-Phase4-Adaptive-HUD-Test.rbxl
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Phase 5 moveset selection Studio test artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SupremeBattlegrounds-Phase5-Moveset-Test
+          path: build/SupremeBattlegrounds-Phase5-Moveset-Test.rbxl
           if-no-files-found: error
           retention-days: 30
