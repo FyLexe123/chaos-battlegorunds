@@ -6,6 +6,14 @@
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local MarketplaceService = game:GetService("MarketplaceService")
+
+local shared = ReplicatedStorage:WaitForChild("Shared")
+local MovesetConfig = require(shared:WaitForChild("MovesetConfig"))
+local remotes = ReplicatedStorage:WaitForChild("Remotes")
+local movesetRequest = remotes:WaitForChild("MovesetRequest") :: RemoteEvent
+local movesetState = remotes:WaitForChild("MovesetState") :: RemoteEvent
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -104,6 +112,105 @@ panelBody.Size = UDim2.new(1, -28, 1, -49)
 panelBody.TextWrapped = true
 panelBody.TextYAlignment = Enum.TextYAlignment.Top
 
+local movesetStatus = label(panel, "MovesetStatus", "", 10, COLORS.Muted)
+movesetStatus.Position = UDim2.fromOffset(14, 42)
+movesetStatus.Size = UDim2.new(1, -28, 0, 30)
+movesetStatus.TextWrapped = true
+movesetStatus.TextYAlignment = Enum.TextYAlignment.Top
+movesetStatus.Visible = false
+
+local function movesetButton(name: string, text: string, y: number): TextButton
+    local button = Instance.new("TextButton")
+    button.Name = name
+    button.Position = UDim2.fromOffset(14, y)
+    button.Size = UDim2.new(1, -28, 0, 42)
+    button.BackgroundColor3 = COLORS.PanelRaised
+    button.Text = text
+    button.TextColor3 = COLORS.Text
+    button.TextSize = 12
+    button.Font = Enum.Font.GothamSemibold
+    button.TextXAlignment = Enum.TextXAlignment.Left
+    button.AutoButtonColor = true
+    button.Parent = panel
+    corner(button, 8)
+    stroke(button, COLORS.Stroke, 0.28)
+    return button
+end
+
+local ordinaryButton = movesetButton("TheOrdinaryButton", "  THE ORDINARY  •  FREE", 78)
+local earlyAccessButton = movesetButton("EarlyAccessButton", "  EARLY ACCESS  •  LOCKED", 126)
+ordinaryButton.Visible = false
+earlyAccessButton.Visible = false
+
+local function refreshMovesetPanel()
+    local selected = player:GetAttribute("SelectedMoveset")
+    local hasEarlyAccess = player:GetAttribute("HasEarlyAccessMoveset") == true
+    if typeof(selected) ~= "string" then
+        selected = MovesetConfig.DEFAULT_MOVESET
+    end
+
+    ordinaryButton.Text = if selected == MovesetConfig.DEFAULT_MOVESET
+        then "  THE ORDINARY  •  SELECTED"
+        else "  THE ORDINARY  •  FREE"
+
+    if hasEarlyAccess then
+        earlyAccessButton.Text = if selected == MovesetConfig.EARLY_ACCESS_MOVESET
+            then "  EARLY ACCESS  •  SELECTED"
+            else "  EARLY ACCESS  •  UNLOCKED"
+    elseif MovesetConfig.EARLY_ACCESS_GAME_PASS_ID > 0 then
+        earlyAccessButton.Text = "  EARLY ACCESS  •  GAME PASS"
+    else
+        earlyAccessButton.Text = "  EARLY ACCESS  •  NOT CONFIGURED"
+    end
+
+    movesetStatus.Text = "Your Roblox avatar stays unchanged. Selection is checked by the server."
+end
+
+ordinaryButton.Activated:Connect(function()
+    movesetStatus.Text = "Requesting The Ordinary..."
+    movesetRequest:FireServer(MovesetConfig.DEFAULT_MOVESET)
+end)
+
+earlyAccessButton.Activated:Connect(function()
+    if player:GetAttribute("HasEarlyAccessMoveset") == true then
+        movesetStatus.Text = "Requesting Early Access..."
+        movesetRequest:FireServer(MovesetConfig.EARLY_ACCESS_MOVESET)
+        return
+    end
+
+    local passId = MovesetConfig.EARLY_ACCESS_GAME_PASS_ID
+    if typeof(passId) ~= "number" or passId <= 0 or passId % 1 ~= 0 then
+        movesetStatus.Text = "Early Access is not available yet. The experience Game Pass ID has not been configured."
+        return
+    end
+
+    local success, message = pcall(function()
+        MarketplaceService:PromptGamePassPurchase(player, passId)
+    end)
+    if not success then
+        movesetStatus.Text = "The Roblox purchase prompt could not be opened. Please try again later."
+        warn("[SB][MovesetHUD] Purchase prompt failed: " .. tostring(message))
+    end
+end)
+
+movesetState.OnClientEvent:Connect(function(success: boolean, reason: string, selected: string?)
+    refreshMovesetPanel()
+    if success and reason == "SELECTED" then
+        movesetStatus.Text = "Selected: " .. tostring(selected) .. ". The server confirmed your choice."
+    elseif success and reason == "OWNERSHIP_UPDATED" then
+        movesetStatus.Text = "Game Pass ownership verified by the server. Early Access is unlocked."
+    elseif reason == "LOCKED" then
+        movesetStatus.Text = "Early Access is locked. The server could not verify Game Pass ownership."
+    elseif reason == "RATE_LIMITED" then
+        movesetStatus.Text = "Please wait a moment before changing movesets again."
+    elseif not success then
+        movesetStatus.Text = "The server rejected that selection. Your current moveset was kept."
+    end
+end)
+
+player:GetAttributeChangedSignal("SelectedMoveset"):Connect(refreshMovesetPanel)
+player:GetAttributeChangedSignal("HasEarlyAccessMoveset"):Connect(refreshMovesetPanel)
+
 local panelCopy = {
     Character = {
         Title = "MOVESET",
@@ -130,6 +237,15 @@ local function showPanel(kind: string)
     end
     panelTitle.Text = content.Title
     panelBody.Text = content.Body
+    local isMovesetPanel = kind == "Character"
+    panelBody.Visible = not isMovesetPanel
+    movesetStatus.Visible = isMovesetPanel
+    ordinaryButton.Visible = isMovesetPanel
+    earlyAccessButton.Visible = isMovesetPanel
+    panel.Size = UDim2.fromOffset(panel.Size.X.Offset, if isMovesetPanel then 224 else 142)
+    if isMovesetPanel then
+        refreshMovesetPanel()
+    end
     panel.Visible = true
 end
 
@@ -263,7 +379,8 @@ local function applyResponsiveLayout()
     end
 
     panel.Position = UDim2.new(1, -16, 0, buttonSize + 22)
-    panel.Size = UDim2.fromOffset(if compact then 236 else 276, 142)
+    local panelHeight = if panelTitle.Text == "MOVESET" then 224 else 142
+    panel.Size = UDim2.fromOffset(if compact then 236 else 276, panelHeight)
 
     local columns = if compact then 2 else 4
     local rows = if compact then 2 else 1
