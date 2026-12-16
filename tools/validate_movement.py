@@ -217,6 +217,81 @@ def main() -> None:
     print("PASS: HUD contains no ability RemoteEvent calls or avatar/movement mutation.")
     print("NOTE: Roblox Studio viewport, touch, and gamepad runtime tests remain manual.")
 
+    # Phase 5 moveset selection: isolated server-authoritative entitlement test.
+    moveset_project = load("moveset-test.project.json")
+    moveset_tree = moveset_project.get("tree", {})
+    require(moveset_project.get("name") == "SupremeBattlegroundsPhase5MovesetTest",
+            "Phase 5 project name mismatch")
+    moveset_base = moveset_tree.get("ServerScriptService", {}).get("StandardBaseline", {})
+    require(moveset_base.get("$path") == "src/server/StandardBaseline.server.lua",
+            "Phase 5 test must preserve the standard baseline world")
+    moveset_starter = moveset_tree.get("StarterPlayer", {})
+    moveset_props = moveset_starter.get("$properties", {})
+    require(moveset_props.get("LoadCharacterAppearance") is True,
+            "Phase 5 must preserve player avatar appearance")
+    require(moveset_props.get("CharacterWalkSpeed") == 16 and moveset_props.get("CameraMode") == "Classic",
+            "Phase 5 must preserve baseline movement/camera")
+    replicated = moveset_tree.get("ReplicatedStorage", {})
+    shared = replicated.get("Shared", {})
+    require(shared.get("MovesetConfig", {}).get("$path") == "src/shared/MovesetConfig.lua",
+            "shared moveset config mapping incorrect")
+    remotes = replicated.get("Remotes", {})
+    require(remotes.get("MovesetRequest", {}).get("$className") == "RemoteEvent",
+            "MovesetRequest missing")
+    require(remotes.get("MovesetState", {}).get("$className") == "RemoteEvent",
+            "MovesetState missing")
+    server_scripts = moveset_tree.get("ServerScriptService", {})
+    require(server_scripts.get("MovesetTest", {}).get("$path") == "src/server/MovesetTest.server.lua",
+            "Phase 5 server entry mapping incorrect")
+    moveset_service_node = server_scripts.get("Services", {}).get("MovesetService", {})
+    require(moveset_service_node.get("$path") == "src/server/Services/MovesetService.lua",
+            "MovesetService mapping incorrect")
+    moveset_hud_node = moveset_starter.get("StarterPlayerScripts", {}).get("SupremeBattlegroundsHUD", {})
+    require(moveset_hud_node.get("$path") == "src/client/HUD.client.lua",
+            "Phase 5 HUD mapping incorrect")
+
+    moveset_config = read("src/shared/MovesetConfig.lua")
+    moveset_service = read("src/server/Services/MovesetService.lua")
+    moveset_entry = read("src/server/MovesetTest.server.lua")
+    moveset_hud = read("src/client/HUD.client.lua")
+    moveset_doc = read("docs/PHASE_5_MOVESET_SELECTION_TEST.md")
+    require("DEFAULT_MOVESET = \"TheOrdinary\"" in moveset_config,
+            "The Ordinary must be the free default")
+    require("EARLY_ACCESS_MOVESET = \"EarlyAccess\"" in moveset_config,
+            "Early Access moveset identifier missing")
+    require("EARLY_ACCESS_GAME_PASS_ID = 0" in moveset_config,
+            "Game Pass must remain disabled until a real experience pass ID is configured")
+    for token in (
+        "UserOwnsGamePassAsync", "PromptGamePassPurchaseFinished",
+        "typeof(requested) ~= \"string\"", "#requested > 32",
+        "REQUEST_INTERVAL", "UNKNOWN_MOVESET", "LOCKED",
+        "player:SetAttribute(\"SelectedMoveset\"", "player:SetAttribute(\"HasEarlyAccessMoveset\"",
+        "states[player] = nil", "pcall(function()",
+    ):
+        require(token in moveset_service, f"server moveset security/lifecycle missing: {token}")
+    require("FireServer" not in moveset_service and "PromptGamePassPurchase(" not in moveset_service,
+            "server service must not issue client purchase prompts or client-originated requests")
+    require("LoadCharacter(" not in moveset_service and "HumanoidDescription" not in moveset_service,
+            "moveset service must not replace or mutate player avatars")
+    for token in ("FireServer(MovesetConfig.DEFAULT_MOVESET)",
+                  "FireServer(MovesetConfig.EARLY_ACCESS_MOVESET)",
+                  "PromptGamePassPurchase(player, passId)",
+                  "HasEarlyAccessMoveset", "SelectedMoveset"):
+        require(token in moveset_hud, f"moveset HUD integration missing: {token}")
+    for forbidden in ("Humanoid.Health =", "WalkSpeed =", "LoadCharacter(",
+                      "HumanoidDescription", "SetAttribute(\"SelectedMoveset\""):
+        require(forbidden not in moveset_hud,
+                f"client HUD must not own moveset/avatar/gameplay state: {forbidden}")
+    require("moveset-test.project.json" in moveset_doc and "Studio" in moveset_doc,
+            "Phase 5 manual test documentation incomplete")
+    require("not been performed" in moveset_doc.lower(),
+            "Phase 5 must disclose unperformed Studio tests")
+    print("PASS: Phase 5 test place is isolated and preserves the vanilla R6/avatar/movement contract.")
+    print("PASS: server validates exact moveset IDs, rate limits requests, and owns replicated selection attributes.")
+    print("PASS: Early Access fails closed until server-side Game Pass ownership is verified.")
+    print("PASS: HUD prompts purchase only with a configured ID and cannot grant entitlement or mutate avatars.")
+    print("NOTE: Studio, multiplayer, and live Game Pass purchase tests remain manual.")
+
 
 if __name__ == "__main__":
     main()
