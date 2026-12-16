@@ -286,10 +286,17 @@ local function applyResponsiveLayout()
     end
 end
 
+local viewportConnection: RBXScriptConnection? = nil
+
 local function bindCamera()
+    if viewportConnection then
+        viewportConnection:Disconnect()
+        viewportConnection = nil
+    end
+
     local camera = workspace.CurrentCamera
     if camera then
-        camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyResponsiveLayout)
+        viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(applyResponsiveLayout)
     end
     applyResponsiveLayout()
 end
